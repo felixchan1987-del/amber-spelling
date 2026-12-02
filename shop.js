@@ -278,5 +278,5 @@
     app.querySelectorAll("[data-eq]").forEach(function (b) { b.onclick = function () { d[dollTab] = b.dataset.eq || null; A.pop(); A.save(); doll(); }; });
   }
 
-  A.shop = shop; A.room = room; A.doll = doll;
+  A.shop = shop; A.room = room; A.doll = doll; A.dollSVG = dollSVG;
 })();

@@ -9,6 +9,7 @@ A 40-day, NAPLAN-style (Year 3) spelling game built from the *Common* and *Diffi
 - Rewards: coins (combo and star bonuses), a sticker for every finished day, mystery-egg stickers bought with coins, daily streak
 - Arcade: Bubble Pop, Letter Builder, Speed Check, Rocket Rescue — using only words from days already reached, with past mistakes shown more often
 - Shop: spend coins on furniture, wallpaper and floors for My Room (drag to arrange), and outfits, hair and accessories for My Doll
+- Daily time limit (default 20 min, set in For parents): a 2-minute warning, a started day can always be finished, then an end-of-day summary with encouragement; grown-ups can add 10 minutes
 - Progress is stored in the browser (localStorage) on the device being used
 
 Play it at the GitHub Pages address for this repo.

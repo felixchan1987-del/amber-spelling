@@ -12,7 +12,7 @@
   function eggPrice() { return 40 + 5 * store.eggs.length; }
 
   // ---------- storage ----------
-  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
+  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -32,7 +32,15 @@
     while (set[dkey(d)]) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
-  function addCoins(n) { store.coins = (store.coins || 0) + n; }
+  function addCoins(n) { store.coins = (store.coins || 0) + n; if (n > 0) todayStats().coins += n; }
+  function todayStats() {
+    var t = today();
+    if (!store.today || store.today.date !== t) store.today = { date: t, secs: 0, answered: 0, correct: 0, coins: 0, days: [], extra: 0 };
+    return store.today;
+  }
+  function tally(ok) { var t = todayStats(); t.answered++; if (ok) t.correct++; }
+  function limitSecs() { return store.limit ? (store.limit + todayStats().extra) * 60 : Infinity; }
+  function secsLeft() { return Math.max(0, limitSecs() - todayStats().secs); }
 
   // ---------- helpers ----------
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -114,12 +122,13 @@
 
   function topbar(back) {
     return '<div class="top">' + (back ? '<button class="iconbtn" data-home aria-label="Home">🏠</button>' : "") +
-      '<div class="spacer"></div><div class="pill">🔥 <b>' + streak() + '</b></div><div class="pill">🪙 <b id="coins">' + (store.coins || 0) + '</b></div></div>';
+      '<div class="spacer"></div>' + (store.limit ? '<div class="pill" id="tleft">⏳ <b>' + Math.ceil(secsLeft() / 60) + '</b> min</div>' : "") + '<div class="pill">🔥 <b>' + streak() + '</b></div><div class="pill">🪙 <b id="coins">' + (store.coins || 0) + '</b></div></div>';
   }
   function wireHome(confirmMsg) { on("[data-home]", "click", function () { if (!confirmMsg || confirm(confirmMsg)) home(); }); }
 
   // ---------- home ----------
   function home() {
+    inDay = false;
     var doneCount = Object.keys(store.done).length, stars = 0;
     Object.keys(store.done).forEach(function (d) { stars += store.done[d].stars || 0; });
     var nd = nextDay(), stickers = doneCount + store.eggs.length;
@@ -158,7 +167,7 @@
   }
 
   // ---------- daily session ----------
-  var S = null;
+  var S = null, inDay = false, pendingLock = false;
   function reviewWord(day) {
     var todayW = {}; day.q.forEach(function (q) { todayW[q.w] = 1; });
     var list = Object.keys(store.mistakes).filter(function (w) { return !todayW[w] && BANK[w]; })
@@ -166,6 +175,7 @@
     return list[0] || day.fb;
   }
   function startDay(n) {
+    inDay = true;
     var day = DAYS[n - 1];
     var qs = day.q.map(function (q) { return { w: q.w, s: q.s, m: q.m, t: q.t, l: q.l }; });
     if (day.review) { var w = reviewWord(day), b = BANK[w]; qs.push({ w: w, s: b.s, m: b.m, t: "review", l: b.l }); }
@@ -261,7 +271,7 @@
   }
   var CHEERS = ["Brilliant!", "Super speller!", "Yes! Spot on!", "Fantastic!", "You nailed it!", "Great work!", "Awesome!"];
   function finish(ok, anchor) {
-    beep(ok);
+    beep(ok); tally(ok);
     var q = S.qs[S.i], fb = document.getElementById("fb");
     if (ok) {
       S.right++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo);
@@ -285,12 +295,14 @@
   function advance() { S.i++; if (S.i < S.qs.length) question(); else results(); }
 
   function results() {
+    inDay = false;
     var n = S.qs.length, pct = S.right / n, st = starsFor(pct), newSticker = false;
     if (S.scored) {
       var prev = store.done[S.day];
       newSticker = !prev;
       var starCoins = Math.max(0, st - (prev ? prev.stars : 0)) * 5;
       addCoins(starCoins); S.coins += starCoins;
+      if (todayStats().days.indexOf(S.day) < 0 && !prev) todayStats().days.push(S.day);
       store.done[S.day] = { best: Math.max(prev ? prev.best : 0, S.right), total: n, stars: Math.max(prev ? prev.stars : 0, st), last: today() };
     }
     markPlayed(); save();
@@ -307,6 +319,7 @@
     h += '<button class="btn block alt" id="arc">🎮 Play the arcade</button><button class="btn block alt" id="home2">🏠 Back to my map</button></div></div></div>';
     view(h);
     if (st >= 2 || !S.scored || newSticker) { confetti(); fanfare(); }
+    if (pendingLock || secsLeft() <= 0) setTimeout(lockScreen, 3500);
     var wrong = S.wrong.slice();
     on("#prac", "click", function () { practise(wrong); });
     on("#arc", "click", arcade);
@@ -355,8 +368,8 @@
     for (var i = 0; i < pool.length && out.length < n; i++) if (!seen[pool[i]]) { seen[pool[i]] = 1; out.push(pool[i]); }
     return out;
   }
-  function wrongOnce(w) { store.mistakes[w] = (store.mistakes[w] || 0) + 1; }
-  function rightOnce(w) { if (store.mistakes[w]) { store.mistakes[w]--; if (store.mistakes[w] <= 0) delete store.mistakes[w]; } }
+  function wrongOnce(w) { tally(false); store.mistakes[w] = (store.mistakes[w] || 0) + 1; }
+  function rightOnce(w) { tally(true); if (store.mistakes[w]) { store.mistakes[w]--; if (store.mistakes[w] <= 0) delete store.mistakes[w]; } }
 
   var GAMES = [
     { id: "bubble", icon: "🫧", name: "Bubble Pop", desc: "Pop the bubble with the right spelling before it floats away!", run: bubbleGame },
@@ -484,8 +497,8 @@
     function answer(saysRight) {
       if (locked || t <= 0) return; locked = true; answered++;
       var ok = saysRight === cur.right, fb = document.getElementById("fb"), bw = document.getElementById("bw");
-      if (ok) { combo++; score += combo >= 5 ? 2 : 1; beep(true); bw.classList.add("good"); fb.className = "feedback show good center"; fb.innerHTML = combo >= 5 ? "🔥 Double points!" : "✓ Yes!"; }
-      else { combo = 0; beep(false); bw.classList.add("bad"); if (!cur.right) wrongOnce(cur.w); save(); fb.className = "feedback show bad center"; fb.innerHTML = cur.right ? "That one was spelt right!" : 'It should be <span class="word">' + esc(cur.w) + '</span>'; }
+      if (ok) { tally(true); combo++; score += combo >= 5 ? 2 : 1; beep(true); bw.classList.add("good"); fb.className = "feedback show good center"; fb.innerHTML = combo >= 5 ? "🔥 Double points!" : "✓ Yes!"; }
+      else { combo = 0; beep(false); bw.classList.add("bad"); if (!cur.right) wrongOnce(cur.w); else tally(false); save(); fb.className = "feedback show bad center"; fb.innerHTML = cur.right ? "That one was spelt right!" : 'It should be <span class="word">' + esc(cur.w) + '</span>'; }
       document.getElementById("sc").textContent = score;
       var cb = document.getElementById("combo"); cb.className = "combo" + (combo >= 3 ? " hot" : ""); cb.innerHTML = combo >= 3 ? "🔥 " + combo + " in a row" : "&nbsp;";
       later(next, ok ? 500 : 1600);
@@ -556,13 +569,69 @@
       '<p>Progress is saved in this browser on this device only.</p></div>' +
       '<div class="panel"><h3>Results · 🔥 ' + streak() + '-day streak · 🪙 ' + store.coins + '</h3>' + (doneDays.length ? '<table class="table">' + doneDays.map(function (d) { var r = store.done[d]; return '<tr><td>Day ' + d + ' ' + "★".repeat(r.stars) + '</td><td>best ' + r.best + '/' + r.total + ' · ' + r.last + '</td></tr>'; }).join("") + '</table>' : '<p>No days finished yet.</p>') + '</div>' +
       '<div class="panel"><h3>Words still to master (' + mist.length + ')</h3>' + (mist.length ? '<table class="table">' + mist.map(function (w) { return '<tr><td class="word">' + esc(w) + '</td><td>missed ' + store.mistakes[w] + '×</td></tr>'; }).join("") + '</table>' : '<p>None yet.</p>') + '</div>' +
+      '<div class="panel"><h3>Daily time limit</h3><p>Used today: ' + Math.floor(todayStats().secs / 60) + ' min. When time is up, Amber sees a summary of her day and the game rests until tomorrow (she can always finish a day she has started).</p>' +
+      '<label class="toggle">Minutes per day<select id="lim">' + [0, 10, 15, 20, 30, 45, 60].map(function (m) { return '<option value="' + m + '"' + ((store.limit || 0) === m ? " selected" : "") + '>' + (m ? m + " min" : "No limit") + '</option>'; }).join("") + '</select></label>' +
+      '<button class="btn alt" id="plus10" style="margin-top:12px">+10 minutes today</button></div>' +
       '<div class="panel"><label class="toggle">Unlock all 40 days<input type="checkbox" id="ul"' + (store.unlockAll ? " checked" : "") + '></label></div>' +
       '<div class="panel"><h3>Start again</h3><p>Clears all stars, coins, stickers, results and the mistakes list on this device.</p><button class="btn alt" id="reset">Reset all progress</button></div></div>';
     view(h);
     wireHome();
     on("#ul", "change", function (e) { store.unlockAll = e.target.checked; save(); });
+    on("#lim", "change", function (e) { store.limit = +e.target.value; save(); });
+    on("#plus10", "click", function () { todayStats().extra += 10; save(); toast("Added 10 minutes for today ✓"); });
     on("#reset", "click", function () { if (confirm("Reset all of Amber's progress on this device?")) { store = fresh(); save(); home(); } });
   }
+
+  // ---------- daily time limit ----------
+  var locked = false, warned = false;
+  function toast(msg) {
+    var t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg;
+    document.body.appendChild(t); setTimeout(function () { t.classList.add("out"); }, 3200); setTimeout(function () { t.remove(); }, 3800);
+  }
+  var LINES_GREAT = ["You're a spelling superstar! 🌟", "Your brain worked SO hard today! 🧠✨", "Wow, look at all those right answers!", "Your teacher would be so proud of you! 🍎"];
+  var LINES_OK = ["Every word you practise makes you a stronger speller! 💪", "Tricky words get easier every time you try them.", "Mistakes help your brain learn — well done for trying! 🌱", "Little steps every day make a big speller! 👣"];
+  var LINES_BYE = ["Your eyes and brain need a rest now. See you tomorrow! 👋", "Time to go play, read or help Mum and Dad. See you tomorrow! 🌈", "Come back tomorrow for more words and more coins! 🪙"];
+  function lockScreen() {
+    if (locked || secsLeft() > 0) return;
+    locked = true; pendingLock = false; stopTimers(); if (window.speechSynthesis) speechSynthesis.cancel();
+    var t = todayStats(), pct = t.answered ? Math.round(t.correct / t.answered * 100) : 0, mins = Math.round(t.secs / 60);
+    var msgs = [];
+    if (t.days.length) msgs.push("You finished Day " + t.days.join(" and Day ") + " and won " + (t.days.length > 1 ? "new stickers " : "a new sticker ") + t.days.map(function (d) { return DAY_STICKERS[d - 1]; }).join(" ") + "!");
+    msgs.push(pick(t.answered && pct >= 80 ? LINES_GREAT : LINES_OK));
+    var doll = window.ASQ.dollSVG ? '<div class="lockdoll">' + window.ASQ.dollSVG(store.doll, 90) + '<div class="bubble-say">Great job, Amber!</div></div>' : '<div class="big-stars">🌙</div>';
+    var o = document.createElement("div"); o.className = "lock"; o.id = "lock";
+    o.innerHTML = '<div class="lockbox">' + doll + '<h2>Time\'s up for today!</h2>' +
+      '<div class="lstats"><div><b>⏱ ' + mins + '</b><span>minutes</span></div><div><b>✏️ ' + t.answered + '</b><span>answers</span></div>' +
+      '<div><b>✅ ' + (t.answered ? pct + "%" : "–") + '</b><span>correct</span></div><div><b>🪙 ' + t.coins + '</b><span>coins earned</span></div></div>' +
+      msgs.map(function (m) { return '<p class="lmsg">' + m + '</p>'; }).join("") +
+      '<p class="lbye">' + pick(LINES_BYE) + '</p>' +
+      '<button class="parent-link" id="lp">Grown-ups: more time</button><div id="gate"></div></div>';
+    document.body.appendChild(o); confetti(); fanfare();
+    document.getElementById("lp").onclick = function () {
+      var a = 6 + Math.floor(Math.random() * 7), b = 12 + Math.floor(Math.random() * 8);
+      var g = document.getElementById("gate");
+      g.innerHTML = '<p class="sub">What is ' + a + ' × ' + b + '?</p><div class="typebox"><input id="ga" inputmode="numeric"><button class="btn" id="gok">+10 min</button></div>';
+      document.getElementById("gok").onclick = function () {
+        if (+document.getElementById("ga").value === a * b) { todayStats().extra += 10; save(); unlock(); toast("10 more minutes ⏳"); }
+        else document.getElementById("ga").classList.add("wrong");
+      };
+    };
+  }
+  function unlock() { locked = false; warned = false; var l = document.getElementById("lock"); if (l) l.remove(); home(); }
+  setInterval(function () {
+    var t = todayStats();
+    if (locked) { if (secsLeft() > 0) unlock(); return; }   // new day or more time given
+    if (document.hidden) return;
+    t.secs++;
+    if (t.secs % 10 === 0) save();
+    var left = secsLeft(), el = document.getElementById("tleft");
+    if (el) el.innerHTML = "⏳ <b>" + Math.ceil(left / 60) + "</b> min";
+    if (left === 120 && !warned) { warned = true; toast("⏳ 2 minutes left today!"); }
+    if (left <= 0) {
+      if (inDay) { if (!pendingLock) { pendingLock = true; save(); toast("⏰ Time's nearly up — finish this day!"); } }
+      else lockScreen();
+    }
+  }, 1000);
 
   window.ASQ = {
     get store() { return store; }, save: save, view: view, topbar: topbar, wireHome: wireHome, home: home, on: on, esc: esc,
@@ -570,4 +639,5 @@
     DAY_STICKERS: DAY_STICKERS, EGG_STICKERS: EGG_STICKERS
   };
   home();
+  if (secsLeft() <= 0) lockScreen();
 })();
