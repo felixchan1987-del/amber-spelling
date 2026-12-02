@@ -227,3 +227,61 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .key.hit{background:var(--mint);border-color:var(--good);color:#0d6b47}
 .key.miss{background:var(--rose);border-color:var(--bad);color:#a3171c;opacity:.6}
 @media (max-width:420px){.tiles{gap:10px}.tile{padding:14px}.key{height:42px;font-size:18px}}
+
+/* ---------- v3: shop, room, doll ---------- */
+.tile.shop{background:linear-gradient(135deg,#ff9ac1,#ff6fa5);color:#4d0025}
+.tile.room{background:linear-gradient(135deg,#9fd3ff,#5aa7ff);color:#062a52}
+.tile.dolly{background:linear-gradient(135deg,#d7b8ff,#a479ff);color:#2b0a63}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+.tile.wide .ti{margin:0}
+.tile.wide small{margin-left:auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f3ebdf;padding:6px;border-radius:16px;margin-bottom:6px}
+.tabs button{padding:12px;border-radius:12px;font-weight:900;font-size:17px;color:var(--soft)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:18px;background:#fff;box-shadow:var(--shadow);transition:transform .12s}
+.sitem:active{transform:scale(.96)}
+.sitem.got{background:#f2fbf6}
+.sprev{height:70px;display:grid;place-items:center}
+.sprev .emo{font-size:48px;line-height:1}
+.sprev svg{display:block}
+.sname{font-weight:800;font-size:14px;text-align:center;line-height:1.15}
+.price{font-weight:900;font-size:14px;color:#8a5a00;background:#fff4d6;border-radius:99px;padding:3px 10px}
+.owned{font-weight:900;font-size:13px;color:#0d6b47}
+.sw{display:block;width:62px;height:62px;border-radius:16px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw.sm{width:34px;height:34px;border-radius:50%}
+.modal{position:fixed;inset:0;background:rgba(43,35,64,.45);display:grid;place-items:center;z-index:40;padding:20px}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:24px;padding:22px 20px;max-width:340px;width:100%;text-align:center;animation:pop .2s}
+.mbox h3{margin:6px 0 4px;font-size:22px;font-weight:900}
+.mbox p{color:var(--soft);font-weight:700;font-size:17px}
+.mprev{display:grid;place-items:center;min-height:80px}
+.mprev .emo{font-size:64px}
+.mprev.big{animation:spinIn .7s cubic-bezier(.2,1.4,.4,1)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mrow .btn:only-child{grid-column:1/-1}
+/* room */
+.roombox{position:relative;width:100%;aspect-ratio:4/3;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;border:4px solid #fff}
+.rwall{position:absolute;inset:0 0 34% 0}
+.rfloor{position:absolute;inset:66% 0 0 0;box-shadow:inset 0 10px 14px -10px rgba(0,0,0,.35)}
+.ritem{position:absolute;line-height:1;cursor:grab;touch-action:none;padding:4px;border-radius:12px;border:2px dashed transparent;font-size:3.4em}
+.roombox{font-size:clamp(12px,3.4vw,20px)}
+.ritem.sel{border-color:var(--brand);background:rgba(124,77,255,.08)}
+.rtools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.rtools[hidden]{display:none}
+.rtools .btn{padding:10px 14px;font-size:16px}
+.inv{display:flex;flex-wrap:wrap;gap:8px}
+.ib{width:58px;height:58px;border-radius:16px;background:#fff;box-shadow:var(--shadow);font-size:32px;display:grid;place-items:center;border:3px solid transparent;overflow:hidden}
+.ib.used{opacity:.45}
+.ib.on{border-color:var(--brand)}
+.ib.sw2{border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.ib.sw2.on{box-shadow:0 0 0 3px var(--brand)}
+.ib .mini svg{display:block}
+/* doll */
+.dollstage{position:relative;display:grid;place-items:center;padding:16px 0 8px;margin-bottom:12px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#fff 0,#ffeaf4 55%,#f3e6ff)}
+.dollstage svg{max-width:62vw;height:auto}
+.sparkles{position:absolute;top:12px;left:16px;font-size:26px;animation:wobble 2s infinite}
+.dtabs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px}
+.dtabs button{font-size:24px;padding:8px 0;border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+.dtabs button.on{background:var(--brand);box-shadow:0 4px 0 #5a2fd6}
+@media (max-width:420px){.sgrid{grid-template-columns:repeat(3,1fr)}.dtabs button{font-size:20px}}

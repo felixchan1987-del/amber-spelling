@@ -12,7 +12,7 @@
   function eggPrice() { return 40 + 5 * store.eggs.length; }
 
   // ---------- storage ----------
-  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [] }; }
+  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -130,7 +130,10 @@
     if (nd) h += '<button class="btn block big" data-go="' + nd + '">▶ Start Day ' + nd + '</button>';
     h += '<div class="tiles">' +
       '<button class="tile arcade" data-arcade><span class="ti">🎮</span><b>Arcade</b><small>4 word games</small></button>' +
-      '<button class="tile book" data-book><span class="ti">📒</span><b>Sticker book</b><small>' + stickers + '/60 collected</small></button>' +
+      '<button class="tile shop" data-shop><span class="ti">🛍️</span><b>Shop</b><small>Spend your coins</small></button>' +
+      '<button class="tile room" data-room><span class="ti">🏠</span><b>My Room</b><small>Decorate it!</small></button>' +
+      '<button class="tile dolly" data-doll><span class="ti">👗</span><b>My Doll</b><small>Dress her up</small></button>' +
+      '<button class="tile book wide" data-book><span class="ti">📒</span><b>Sticker book</b><small>' + stickers + '/60 collected</small></button>' +
       '</div>' +
       '<div class="section-title">My 40-day map · ⭐ ' + stars + '</div><div class="days">';
     DAYS.forEach(function (d) {
@@ -149,6 +152,9 @@
     on("[data-parent]", "click", parent);
     on("[data-arcade]", "click", arcade);
     on("[data-book]", "click", book);
+    on("[data-shop]", "click", function () { window.ASQ.shop(); });
+    on("[data-room]", "click", function () { window.ASQ.room(); });
+    on("[data-doll]", "click", function () { window.ASQ.doll(); });
   }
 
   // ---------- daily session ----------
@@ -546,7 +552,7 @@
     var h = '<div class="wrap"><div class="top"><button class="iconbtn" data-home aria-label="Home">🏠</button><h2 style="margin:0;font-weight:900">For parents</h2></div>' +
       '<div class="panel"><h3>How it works</h3><p>40 days, one session a day: 20 new words from the Common and Difficult lists (Common first, Difficult from about Day 22), plus a review word from Day 11 on. 821 questions in total.</p>' +
       '<p>Question types follow Year 3 NAPLAN spelling: choose the correct spelling, fill the gap in a sentence, and find and fix the misspelt word. The review word is typed from a spoken sentence and is picked from the words Amber has got wrong most often.</p>' +
-      '<p>Rewards: coins for right answers (bonus for combos and stars), a sticker for every finished day, and mystery-egg stickers bought with coins. Arcade games only use words from days she has reached, and show her mistakes more often.</p>' +
+      '<p>Rewards: coins for right answers (bonus for combos and stars), a sticker for every finished day, and mystery-egg stickers bought with coins. Coins also buy furniture, wallpaper and doll outfits in the Shop, used in My Room and My Doll. Arcade games only use words from days she has reached, and show her mistakes more often.</p>' +
       '<p>Progress is saved in this browser on this device only.</p></div>' +
       '<div class="panel"><h3>Results · 🔥 ' + streak() + '-day streak · 🪙 ' + store.coins + '</h3>' + (doneDays.length ? '<table class="table">' + doneDays.map(function (d) { var r = store.done[d]; return '<tr><td>Day ' + d + ' ' + "★".repeat(r.stars) + '</td><td>best ' + r.best + '/' + r.total + ' · ' + r.last + '</td></tr>'; }).join("") + '</table>' : '<p>No days finished yet.</p>') + '</div>' +
       '<div class="panel"><h3>Words still to master (' + mist.length + ')</h3>' + (mist.length ? '<table class="table">' + mist.map(function (w) { return '<tr><td class="word">' + esc(w) + '</td><td>missed ' + store.mistakes[w] + '×</td></tr>'; }).join("") + '</table>' : '<p>None yet.</p>') + '</div>' +
@@ -558,5 +564,10 @@
     on("#reset", "click", function () { if (confirm("Reset all of Amber's progress on this device?")) { store = fresh(); save(); home(); } });
   }
 
+  window.ASQ = {
+    get store() { return store; }, save: save, view: view, topbar: topbar, wireHome: wireHome, home: home, on: on, esc: esc,
+    confetti: confetti, fanfare: fanfare, tone: tone, pop: pop, later: later, coinBurst: coinBurst,
+    DAY_STICKERS: DAY_STICKERS, EGG_STICKERS: EGG_STICKERS
+  };
   home();
 })();
