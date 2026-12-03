@@ -304,3 +304,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #gate .typebox input{font-size:22px}
 .toggle select{font:inherit;font-weight:800;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#fff}
 @media (max-width:420px){.lstats{grid-template-columns:repeat(2,1fr)}}
+
+/* doll in room */
+.ritem.dollitem svg{display:block;width:1.8em;height:auto;pointer-events:none}
+.ib .mini svg{width:30px;height:45px}

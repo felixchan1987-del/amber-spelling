@@ -171,7 +171,7 @@
   // ---------- my room ----------
   function roomItems() {
     // owned decor + earned stickers
-    var list = DECOR.filter(function (x) { return S().owned[x.id]; }).map(function (x) { return { id: x.id, e: x.e }; });
+    var list = [{ id: "doll", e: '<span class="mini">' + dollSVG(S().doll, 30) + '</span>' }].concat(DECOR.filter(function (x) { return S().owned[x.id]; }).map(function (x) { return { id: x.id, e: x.e }; }));
     Object.keys(S().done).forEach(function (d) { list.push({ id: "sd" + d, e: A.DAY_STICKERS[d - 1] }); });
     S().eggs.forEach(function (e) { list.push({ id: "se" + A.EGG_STICKERS.indexOf(e), e: e }); });
     return list;
@@ -187,9 +187,9 @@
     var R = S().room, wall = ALL[R.wall] || WALLS[0], floor = ALL[R.floor] || FLOORS[0];
     var placed = {}; R.items.forEach(function (it) { placed[it.id] = 1; });
     var inv = roomItems();
-    var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">🏠 My Room</h2><p class="sub">Tap a thing below to put it in your room. Drag to move it, tap it to make it bigger or smaller.</p>' +
+    var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">🏠 My Room</h2><p class="sub">Tap a thing below to put it in your room (your doll too!). Drag to move it, tap it to make it bigger or smaller.</p>' +
       '<div class="roombox" id="rb"><div class="rwall" style="background:' + wall.css.replace(/"/g, "'") + '"></div><div class="rfloor" style="background:' + floor.css.replace(/"/g, "'") + '"></div>' +
-      R.items.map(function (it, k) { return '<div class="ritem' + (selected === k ? " sel" : "") + '" data-k="' + k + '" style="left:' + it.x + '%;top:' + it.y + '%;font-size:' + (it.s || 1) * 3.4 + 'em;transform:translate(-50%,-50%)' + (it.f ? " scaleX(-1)" : "") + '">' + emojiFor(it.id) + '</div>'; }).join("") +
+      R.items.map(function (it, k) { return '<div class="ritem' + (it.id === "doll" ? " dollitem" : "") + (selected === k ? " sel" : "") + '" data-k="' + k + '" style="left:' + it.x + '%;top:' + it.y + '%;font-size:' + (it.s || 1) * 3.4 + 'em;transform:translate(-50%,-50%)' + (it.f ? " scaleX(-1)" : "") + '">' + (it.id === "doll" ? dollSVG(S().doll, 60) : emojiFor(it.id)) + '</div>'; }).join("") +
       '</div><div class="rtools" id="rt"' + (selected === null ? " hidden" : "") + '><button class="btn alt" data-act="small">➖</button><button class="btn alt" data-act="big">➕</button><button class="btn alt" data-act="flip">↔️</button><button class="btn alt" data-act="back">⬇️ Back</button><button class="btn alt" data-act="front">⬆️ Front</button><button class="btn alt" data-act="del">🗑️</button></div>' +
       '<div class="section-title">My things</div>' +
       (inv.length ? '<div class="inv">' + inv.map(function (x) { return '<button class="ib' + (placed[x.id] ? " used" : "") + '" data-add="' + x.id + '">' + x.e + '</button>'; }).join("") + '</div>' : '<p class="sub">Nothing yet — buy furniture in the Shop, or finish a day to win a sticker!</p>') +
@@ -205,7 +205,7 @@
         var id = b.dataset.add, idx = -1;
         R.items.forEach(function (it, k) { if (it.id === id) idx = k; });
         if (idx >= 0) { selected = idx; room(); return; }
-        R.items.push({ id: id, x: 30 + Math.random() * 40, y: 55 + Math.random() * 25, s: 1 });
+        R.items.push(id === "doll" ? { id: id, x: 50, y: 60, s: 1 } : { id: id, x: 30 + Math.random() * 40, y: 55 + Math.random() * 25, s: 1 });
         selected = R.items.length - 1; A.pop(); A.save(); room();
       };
     });
@@ -270,10 +270,17 @@
         return '<button class="ib' + (d[dollTab] === x.id ? " on" : "") + '" data-eq="' + x.id + '" title="' + A.esc(x.name) + '">' + face + '</button>';
       }).join("") + '</div>' +
       (opts.length < tab[2].length ? '<p class="sub" style="margin-top:10px">' + (tab[2].length - opts.length) + ' more to buy in the Shop!</p>' : "") +
-      '<button class="btn block" id="toshop" style="margin-top:14px">🛍️ Get more in the Shop</button></div>';
+      '<button class="btn block" id="toroom" style="margin-top:14px">🏠 Put her in my room</button>' +
+      '<button class="btn block alt" id="toshop" style="margin-top:12px">🛍️ Get more in the Shop</button></div>';
     A.view(h);
     A.wireHome();
     A.on("#toshop", "click", function () { shopTab = "doll"; shop(); });
+    A.on("#toroom", "click", function () {
+      var R = S().room, idx = -1;
+      R.items.forEach(function (it, k) { if (it.id === "doll") idx = k; });
+      if (idx < 0) { R.items.push({ id: "doll", x: 50, y: 60, s: 1 }); idx = R.items.length - 1; A.save(); }
+      selected = idx; room();
+    });
     app.querySelectorAll("[data-dt]").forEach(function (b) { b.onclick = function () { dollTab = b.dataset.dt; doll(); }; });
     app.querySelectorAll("[data-eq]").forEach(function (b) { b.onclick = function () { d[dollTab] = b.dataset.eq || null; A.pop(); A.save(); doll(); }; });
   }
