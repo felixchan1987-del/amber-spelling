@@ -63,9 +63,26 @@
   var HAND = acc("hand", [["🍦", "Ice cream", 20], ["🎈", "Balloon", 25], ["🌻", "Sunflower", 25], ["🌂", "Umbrella", 35], ["💐", "Bouquet", 35], ["🧸", "Teddy", 40], ["🪄", "Magic wand", 60]]);
   var PET = acc("pet", [["🐢", "Turtle", 35], ["🐰", "Bunny", 45], ["🐶", "Puppy", 50], ["🐱", "Kitten", 50], ["🦜", "Parrot", 55], ["🦄", "Unicorn", 90]]);
 
+  var FRIENDS = [
+    { id: "fr-girl", name: "New doll friend", price: 100, kind: "girl", base: { hair: "hc-black", style: "hs-pigtails", dress: "dr-yellow", shoes: "sh-red" } },
+    { id: "fr-mermaid", name: "Mermaid", price: 180, kind: "mermaid", base: { hair: "hc-purple", style: "hs-long", dress: "dr-mint", head: "head2" } },
+    { id: "fr-fairy", name: "Fairy", price: 180, kind: "fairy", base: { hair: "hc-blonde", style: "hs-bun", dress: "dr-pink", shoes: "sh-gold", hand: "hand6" } }
+  ];
+  var MAX_DOLLS = 6;
   var ALL = {};
-  [WALLS, FLOORS, DECOR, HAIR, STYLES, DRESSES, SHOES, HEAD, FACE, HAND, PET].forEach(function (l) { l.forEach(function (x) { ALL[x.id] = x; }); });
-  function owns(id) { return ALL[id] && (ALL[id].price === 0 || !!S().owned[id]); }
+  [WALLS, FLOORS, DECOR, HAIR, STYLES, DRESSES, SHOES, HEAD, FACE, HAND, PET, FRIENDS].forEach(function (l) { l.forEach(function (x) { ALL[x.id] = x; }); });
+  function owns(id) { return ALL[id] && !ALL[id].kind && (ALL[id].price === 0 || !!S().owned[id]); }
+  function blankDoll() { return { kind: "girl", hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null }; }
+  function dolls() {
+    var st = S();
+    if (!st.dolls || !st.dolls.length) { st.dolls = [Object.assign(blankDoll(), st.doll || {}, { kind: "girl", name: "Amber's doll" })]; st.dollIdx = 0; }
+    if (!st.dolls[st.dollIdx]) st.dollIdx = 0;
+    st.room.items.forEach(function (it) { if (it.id === "doll") it.id = "doll:0"; });
+    return st.dolls;
+  }
+  function cur() { return dolls()[S().dollIdx]; }
+  function isDollItem(id) { return String(id).indexOf("doll:") === 0; }
+  function dollOf(id) { return dolls()[+String(id).slice(5)]; }
 
   // ---------- doll drawing (original design) ----------
   function dollSVG(d, size) {
@@ -76,6 +93,11 @@
       '<pattern id="pStars" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#3c3a8f"/><text x="11" y="15" font-size="11" text-anchor="middle" fill="#ffd84d">★</text></pattern>' +
       '<linearGradient id="gRainbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".2" stop-color="#ffa94d"/><stop offset=".4" stop-color="#ffe066"/><stop offset=".6" stop-color="#69db7c"/><stop offset=".8" stop-color="#4dabf7"/><stop offset="1" stop-color="#b197fc"/></linearGradient>' +
       '<linearGradient id="gGown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9e3"/><stop offset="1" stop-color="#d0a8ff"/></linearGradient></defs>';
+    var kind = d.kind || "girl";
+    if (kind === "fairy") o += '<g opacity=".8" stroke="#fff" stroke-width="2"><ellipse cx="62" cy="132" rx="36" ry="22" transform="rotate(-28 62 132)" fill="#bfe9ff"/><ellipse cx="138" cy="132" rx="36" ry="22" transform="rotate(28 138 132)" fill="#bfe9ff"/>' +
+      '<ellipse cx="70" cy="170" rx="24" ry="14" transform="rotate(25 70 170)" fill="#ffd1ec"/><ellipse cx="130" cy="170" rx="24" ry="14" transform="rotate(-25 130 170)" fill="#ffd1ec"/></g>' +
+      '<text x="36" y="112" font-size="14">✨</text><text x="154" y="198" font-size="12">✨</text>';
+    if (kind === "mermaid") o += '<circle cx="40" cy="230" r="6" fill="none" stroke="#8fd3ff" stroke-width="2"/><circle cx="30" cy="205" r="4" fill="none" stroke="#8fd3ff" stroke-width="2"/><circle cx="44" cy="185" r="3" fill="none" stroke="#8fd3ff" stroke-width="2"/>';
     // back hair
     if (style === "hs-long") o += '<path d="M56 80 Q54 40 100 38 Q146 40 144 80 L150 170 Q100 182 50 170 Z" fill="' + hc + '"/>';
     if (style === "hs-pigtails") o += '<ellipse cx="50" cy="105" rx="16" ry="30" fill="' + hc + '"/><ellipse cx="150" cy="105" rx="16" ry="30" fill="' + hc + '"/>' +
@@ -83,15 +105,21 @@
     if (style === "hs-bun") o += '<circle cx="100" cy="36" r="20" fill="' + hc + '"/>';
     if (style === "hs-bob") o += '<path d="M54 84 Q52 40 100 38 Q148 40 146 84 L146 118 Q100 126 54 118 Z" fill="' + hc + '"/>';
     // legs + shoes
+    if (kind !== "mermaid") {
     var legEnd = gown ? 268 : 262;
     o += '<rect x="86" y="200" width="11" height="' + (legEnd - 200) + '" rx="5" fill="' + skin + '"/><rect x="103" y="200" width="11" height="' + (legEnd - 200) + '" rx="5" fill="' + skin + '"/>';
     if (shoes.boots) o += '<rect x="83" y="' + (legEnd - 22) + '" width="16" height="26" rx="5" fill="' + shoes.c + '"/><rect x="101" y="' + (legEnd - 22) + '" width="16" height="26" rx="5" fill="' + shoes.c + '"/>';
     else o += '<ellipse cx="89" cy="' + (legEnd + 2) + '" rx="11" ry="6" fill="' + shoes.c + '"/><ellipse cx="111" cy="' + (legEnd + 2) + '" rx="11" ry="6" fill="' + shoes.c + '"/>';
     if (shoes.sparkle) o += '<text x="80" y="' + (legEnd - 4) + '" font-size="10">✨</text><text x="112" y="' + (legEnd - 4) + '" font-size="10">✨</text>';
+    }
     // arms
     o += '<path d="M78 136 L58 182" stroke="' + skin + '" stroke-width="10" stroke-linecap="round"/><path d="M122 136 L142 182" stroke="' + skin + '" stroke-width="10" stroke-linecap="round"/>';
-    // dress
-    if (gown) o += '<path d="M76 128 Q100 120 124 128 L130 160 L162 262 Q100 276 38 262 L70 160 Z" fill="' + dress.fill + '" stroke="rgba(0,0,0,.08)"/>';
+    // dress (or mermaid tail)
+    if (kind === "mermaid") o += '<path d="M74 156 Q100 166 126 156 Q130 206 108 246 L100 252 L92 246 Q70 206 74 156 Z" fill="' + dress.fill + '" stroke="rgba(0,0,0,.1)"/>' +
+      '<path d="M100 244 Q78 254 62 278 Q88 276 100 260 Q112 276 138 278 Q122 254 100 244 Z" fill="' + dress.fill + '" stroke="rgba(0,0,0,.15)"/>' +
+      '<path d="M84 186 Q92 192 100 186 Q108 192 116 186 M88 210 Q94 215 100 210 Q106 215 112 210" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/>' +
+      '<path d="M76 128 Q100 120 124 128 L128 160 Q100 168 72 160 Z" fill="#c9b8ff" stroke="rgba(0,0,0,.08)"/><circle cx="90" cy="142" r="7" fill="#ffd6e8"/><circle cx="110" cy="142" r="7" fill="#ffd6e8"/>';
+    else if (gown) o += '<path d="M76 128 Q100 120 124 128 L130 160 L162 262 Q100 276 38 262 L70 160 Z" fill="' + dress.fill + '" stroke="rgba(0,0,0,.08)"/>';
     else o += '<path d="M76 128 Q100 120 124 128 L130 150 L148 212 Q100 224 52 212 L70 150 Z" fill="' + dress.fill + '" stroke="rgba(0,0,0,.08)"/>';
     o += '<path d="M84 128 Q100 140 116 128" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
     // neck + head
@@ -125,9 +153,12 @@
         '<div class="section-title">Wallpaper</div><div class="sgrid">' + WALLS.map(function (x) { return card(x, swatch(x.css)); }).join("") + '</div>' +
         '<div class="section-title">Floors</div><div class="sgrid">' + FLOORS.map(function (x) { return card(x, swatch(x.css)); }).join("") + '</div>';
     } else {
-      h += '<div class="section-title">Dresses</div><div class="sgrid">' + DRESSES.map(function (x) { return card(x, dollSVG(Object.assign({}, S().doll, { dress: x.id, head: null, face: null, hand: null, pet: null }), 44)); }).join("") + '</div>' +
+      h += '<div class="section-title">Doll friends · you have ' + dolls().length + '/' + MAX_DOLLS + '</div><div class="sgrid">' + FRIENDS.map(function (x) {
+          return card(x, dollSVG(Object.assign(blankDoll(), x.base, { kind: x.kind }), 44));
+        }).join("") + '</div>' +
+        '<div class="section-title">Dresses</div><div class="sgrid">' + DRESSES.map(function (x) { return card(x, dollSVG(Object.assign({}, cur(), { dress: x.id, head: null, face: null, hand: null, pet: null }), 44)); }).join("") + '</div>' +
         '<div class="section-title">Hair colour</div><div class="sgrid">' + HAIR.map(function (x) { return card(x, swatch(x.c)); }).join("") + '</div>' +
-        '<div class="section-title">Hairstyle</div><div class="sgrid">' + STYLES.map(function (x) { return card(x, dollSVG(Object.assign({}, S().doll, { style: x.id, head: null, face: null, hand: null, pet: null }), 44)); }).join("") + '</div>' +
+        '<div class="section-title">Hairstyle</div><div class="sgrid">' + STYLES.map(function (x) { return card(x, dollSVG(Object.assign({}, cur(), { style: x.id, head: null, face: null, hand: null, pet: null }), 44)); }).join("") + '</div>' +
         '<div class="section-title">Shoes</div><div class="sgrid">' + SHOES.map(function (x) { return card(x, swatch(x.c)); }).join("") + '</div>' +
         '<div class="section-title">Hats & hair clips</div><div class="sgrid">' + HEAD.map(function (x) { return card(x, '<span class="emo">' + x.e + '</span>'); }).join("") + '</div>' +
         '<div class="section-title">Glasses</div><div class="sgrid">' + FACE.map(function (x) { return card(x, '<span class="emo">' + x.e + '</span>'); }).join("") + '</div>' +
@@ -143,6 +174,10 @@
   function askBuy(x, btn) {
     var m = document.getElementById("modal");
     if (owns(x.id)) return;
+    if (x.kind && dolls().length >= MAX_DOLLS) {
+      m.innerHTML = '<div class="mbox"><h3>Your doll house is full!</h3><p>You already have ' + MAX_DOLLS + ' dolls.</p><div class="mrow"><button class="btn" id="mno">OK</button></div></div>';
+      m.hidden = false; document.getElementById("mno").onclick = function () { m.hidden = true; }; return;
+    }
     var enough = S().coins >= x.price;
     var prev = btn.querySelector(".sprev").innerHTML;
     m.innerHTML = '<div class="mbox"><div class="mprev">' + prev + '</div><h3>' + A.esc(x.name) + '</h3>' +
@@ -153,15 +188,19 @@
     m.onclick = function (e) { if (e.target === m) m.hidden = true; };
     var y = document.getElementById("myes");
     if (y) y.onclick = function () {
-      S().coins -= x.price; S().owned[x.id] = true;
+      S().coins -= x.price; if (!x.kind) S().owned[x.id] = true;
       // put it straight on: equip doll items / place room items
-      var d = S().doll;
-      if (/^hc-/.test(x.id)) d.hair = x.id; else if (/^hs-/.test(x.id)) d.style = x.id; else if (/^dr-/.test(x.id)) d.dress = x.id;
+      var d = cur();
+      if (x.kind) {
+        var nd = Object.assign(blankDoll(), x.base, { kind: x.kind, name: x.kind === "girl" ? "Doll " + (dolls().length + 1) : x.name });
+        dolls().push(nd); S().dollIdx = dolls().length - 1; d = nd;
+        Object.keys(x.base).forEach(function (k) { S().owned[x.base[k]] = true; });
+      } else if (/^hc-/.test(x.id)) d.hair = x.id; else if (/^hs-/.test(x.id)) d.style = x.id; else if (/^dr-/.test(x.id)) d.dress = x.id;
       else if (/^sh-/.test(x.id)) d.shoes = x.id; else if (x.slot) d[x.slot] = x.id;
       else if (/^w-/.test(x.id)) S().room.wall = x.id; else if (/^f-/.test(x.id)) S().room.floor = x.id;
       A.save(); A.fanfare(); A.confetti();
-      var isRoom = /^[wfd]/.test(x.id) && !/^dr-/.test(x.id);
-      m.innerHTML = '<div class="mbox"><div class="mprev big">' + prev + '</div><h3>It\'s yours! 🎉</h3><p>' + (isRoom ? (/^d\d/.test(x.id) ? "Put it in your room!" : "Your room has a new look!") : "Your doll is wearing it now!") + '</p>' +
+      var isRoom = !x.kind && /^[wfd]/.test(x.id) && !/^dr-/.test(x.id);
+      m.innerHTML = '<div class="mbox"><div class="mprev big">' + prev + '</div><h3>' + (x.kind ? "Meet your new " + (x.kind === "girl" ? "friend" : x.name.toLowerCase()) + "! 🎉" : "It\'s yours! 🎉") + '</h3><p>' + (x.kind ? "She comes with her own outfit. Give her a name!" : isRoom ? (/^d\d/.test(x.id) ? "Put it in your room!" : "Your room has a new look!") : "Your doll is wearing it now!") + '</p>' +
         '<div class="mrow"><button class="btn alt" id="mmore">Keep shopping</button><button class="btn" id="mgo">' + (isRoom ? "🏠 Go to my room" : "👗 See my doll") + '</button></div></div>';
       document.getElementById("mmore").onclick = shop;
       document.getElementById("mgo").onclick = isRoom ? room : doll;
@@ -171,7 +210,7 @@
   // ---------- my room ----------
   function roomItems() {
     // owned decor + earned stickers
-    var list = [{ id: "doll", e: '<span class="mini">' + dollSVG(S().doll, 30) + '</span>' }].concat(DECOR.filter(function (x) { return S().owned[x.id]; }).map(function (x) { return { id: x.id, e: x.e }; }));
+    var list = dolls().map(function (d, k) { return { id: "doll:" + k, e: '<span class="mini">' + dollSVG(d, 30) + '</span>' }; }).concat(DECOR.filter(function (x) { return S().owned[x.id]; }).map(function (x) { return { id: x.id, e: x.e }; }));
     Object.keys(S().done).forEach(function (d) { list.push({ id: "sd" + d, e: A.DAY_STICKERS[d - 1] }); });
     S().eggs.forEach(function (e) { list.push({ id: "se" + A.EGG_STICKERS.indexOf(e), e: e }); });
     return list;
@@ -184,12 +223,13 @@
   }
   var selected = null;
   function room() {
+    dolls();
     var R = S().room, wall = ALL[R.wall] || WALLS[0], floor = ALL[R.floor] || FLOORS[0];
     var placed = {}; R.items.forEach(function (it) { placed[it.id] = 1; });
     var inv = roomItems();
     var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">🏠 My Room</h2><p class="sub">Tap a thing below to put it in your room (your doll too!). Drag to move it, tap it to make it bigger or smaller.</p>' +
       '<div class="roombox" id="rb"><div class="rwall" style="background:' + wall.css.replace(/"/g, "'") + '"></div><div class="rfloor" style="background:' + floor.css.replace(/"/g, "'") + '"></div>' +
-      R.items.map(function (it, k) { return '<div class="ritem' + (it.id === "doll" ? " dollitem" : "") + (selected === k ? " sel" : "") + '" data-k="' + k + '" style="left:' + it.x + '%;top:' + it.y + '%;font-size:' + (it.s || 1) * 3.4 + 'em;transform:translate(-50%,-50%)' + (it.f ? " scaleX(-1)" : "") + '">' + (it.id === "doll" ? dollSVG(S().doll, 60) : emojiFor(it.id)) + '</div>'; }).join("") +
+      R.items.map(function (it, k) { return '<div class="ritem' + (isDollItem(it.id) ? " dollitem" : "") + (selected === k ? " sel" : "") + '" data-k="' + k + '" style="left:' + it.x + '%;top:' + it.y + '%;font-size:' + (it.s || 1) * 3.4 + 'em;transform:translate(-50%,-50%)' + (it.f ? " scaleX(-1)" : "") + '">' + (isDollItem(it.id) ? (dollOf(it.id) ? dollSVG(dollOf(it.id), 60) : "") : emojiFor(it.id)) + '</div>'; }).join("") +
       '</div><div class="rtools" id="rt"' + (selected === null ? " hidden" : "") + '><button class="btn alt" data-act="small">➖</button><button class="btn alt" data-act="big">➕</button><button class="btn alt" data-act="flip">↔️</button><button class="btn alt" data-act="back">⬇️ Back</button><button class="btn alt" data-act="front">⬆️ Front</button><button class="btn alt" data-act="del">🗑️</button></div>' +
       '<div class="section-title">My things</div>' +
       (inv.length ? '<div class="inv">' + inv.map(function (x) { return '<button class="ib' + (placed[x.id] ? " used" : "") + '" data-add="' + x.id + '">' + x.e + '</button>'; }).join("") + '</div>' : '<p class="sub">Nothing yet — buy furniture in the Shop, or finish a day to win a sticker!</p>') +
@@ -205,7 +245,7 @@
         var id = b.dataset.add, idx = -1;
         R.items.forEach(function (it, k) { if (it.id === id) idx = k; });
         if (idx >= 0) { selected = idx; room(); return; }
-        R.items.push(id === "doll" ? { id: id, x: 50, y: 60, s: 1 } : { id: id, x: 30 + Math.random() * 40, y: 55 + Math.random() * 25, s: 1 });
+        R.items.push(isDollItem(id) ? { id: id, x: 50, y: 60, s: 1 } : { id: id, x: 30 + Math.random() * 40, y: 55 + Math.random() * 25, s: 1 });
         selected = R.items.length - 1; A.pop(); A.save(); room();
       };
     });
@@ -259,11 +299,16 @@
     ["head", "👑", HEAD], ["face", "🕶️", FACE], ["hand", "🎈", HAND], ["pet", "🐾", PET]
   ];
   function doll() {
-    var d = S().doll, tab = DTABS.filter(function (t) { return t[0] === dollTab; })[0], optional = ["head", "face", "hand", "pet"].indexOf(dollTab) >= 0;
+    var d = cur();
+    if (d.kind === "mermaid" && dollTab === "shoes") dollTab = "dress";
+    var tabs = DTABS.filter(function (t) { return !(d.kind === "mermaid" && t[0] === "shoes"); });
+    var tab = DTABS.filter(function (t) { return t[0] === dollTab; })[0], optional = ["head", "face", "hand", "pet"].indexOf(dollTab) >= 0;
     var opts = tab[2].filter(function (x) { return owns(x.id); });
-    var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">👗 My Doll</h2>' +
-      '<div class="dollstage"><div class="sparkles">✨</div>' + dollSVG(d, 190) + '</div>' +
-      '<div class="dtabs">' + DTABS.map(function (t) { return '<button data-dt="' + t[0] + '" class="' + (t[0] === dollTab ? "on" : "") + '">' + t[1] + '</button>'; }).join("") + '</div>' +
+    var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">👗 My Dolls</h2>' +
+      '<div class="dpick">' + dolls().map(function (x, k) { return '<button class="dp' + (k === S().dollIdx ? " on" : "") + '" data-pick="' + k + '">' + dollSVG(x, 34) + '<small>' + A.esc(x.name || "Doll") + '</small></button>'; }).join("") +
+      (dolls().length < MAX_DOLLS ? '<button class="dp add" id="addfr"><span>＋</span><small>New friend</small></button>' : "") + '</div>' +
+      '<div class="dollstage"><div class="sparkles">✨</div>' + dollSVG(d, 190) + '<button class="dname" id="rename">' + A.esc(d.name || "Doll") + ' ✏️</button></div>' +
+      '<div class="dtabs" style="grid-template-columns:repeat(' + tabs.length + ',1fr)">' + tabs.map(function (t) { return '<button data-dt="' + t[0] + '" class="' + (t[0] === dollTab ? "on" : "") + '">' + t[1] + '</button>'; }).join("") + '</div>' +
       '<div class="inv">' + (optional ? '<button class="ib' + (!d[dollTab] ? " on" : "") + '" data-eq="">🚫</button>' : "") +
       opts.map(function (x) {
         var face = x.e ? x.e : x.c ? '<span class="sw sm" style="background:' + x.c + '"></span>' : dollTab === "style" ? '<span class="mini">' + dollSVG(Object.assign({}, d, { style: x.id, head: null, face: null, hand: null, pet: null }), 30) + '</span>' : '<span class="mini">' + dollSVG(Object.assign({}, d, { dress: x.id, head: null, face: null, hand: null, pet: null }), 30) + '</span>';
@@ -276,14 +321,20 @@
     A.wireHome();
     A.on("#toshop", "click", function () { shopTab = "doll"; shop(); });
     A.on("#toroom", "click", function () {
-      var R = S().room, idx = -1;
-      R.items.forEach(function (it, k) { if (it.id === "doll") idx = k; });
-      if (idx < 0) { R.items.push({ id: "doll", x: 50, y: 60, s: 1 }); idx = R.items.length - 1; A.save(); }
+      var R = S().room, idx = -1, id = "doll:" + S().dollIdx;
+      R.items.forEach(function (it, k) { if (it.id === id) idx = k; });
+      if (idx < 0) { R.items.push({ id: id, x: 35 + Math.random() * 30, y: 60, s: 1 }); idx = R.items.length - 1; A.save(); }
       selected = idx; room();
+    });
+    app.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () { S().dollIdx = +b.dataset.pick; A.pop(); A.save(); doll(); }; });
+    A.on("#addfr", "click", function () { shopTab = "doll"; shop(); });
+    A.on("#rename", "click", function () {
+      var n = prompt("What is her name?", d.name || "");
+      if (n && n.trim()) { d.name = n.trim().slice(0, 14); A.save(); doll(); }
     });
     app.querySelectorAll("[data-dt]").forEach(function (b) { b.onclick = function () { dollTab = b.dataset.dt; doll(); }; });
     app.querySelectorAll("[data-eq]").forEach(function (b) { b.onclick = function () { d[dollTab] = b.dataset.eq || null; A.pop(); A.save(); doll(); }; });
   }
 
-  A.shop = shop; A.room = room; A.doll = doll; A.dollSVG = dollSVG;
+  A.shop = shop; A.room = room; A.doll = doll; A.dollSVG = dollSVG; A.currentDoll = cur;
 })();

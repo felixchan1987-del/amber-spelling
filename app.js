@@ -12,7 +12,7 @@
   function eggPrice() { return 40 + 5 * store.eggs.length; }
 
   // ---------- storage ----------
-  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
+  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, dolls: null, dollIdx: 0, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -598,7 +598,7 @@
     var msgs = [];
     if (t.days.length) msgs.push("You finished Day " + t.days.join(" and Day ") + " and won " + (t.days.length > 1 ? "new stickers " : "a new sticker ") + t.days.map(function (d) { return DAY_STICKERS[d - 1]; }).join(" ") + "!");
     msgs.push(pick(t.answered && pct >= 80 ? LINES_GREAT : LINES_OK));
-    var doll = window.ASQ.dollSVG ? '<div class="lockdoll">' + window.ASQ.dollSVG(store.doll, 90) + '<div class="bubble-say">Great job, Amber!</div></div>' : '<div class="big-stars">🌙</div>';
+    var doll = window.ASQ.dollSVG ? '<div class="lockdoll">' + window.ASQ.dollSVG(window.ASQ.currentDoll(), 90) + '<div class="bubble-say">Great job, Amber!</div></div>' : '<div class="big-stars">🌙</div>';
     var o = document.createElement("div"); o.className = "lock"; o.id = "lock";
     o.innerHTML = '<div class="lockbox">' + doll + '<h2>Time\'s up for today!</h2>' +
       '<div class="lstats"><div><b>⏱ ' + mins + '</b><span>minutes</span></div><div><b>✏️ ' + t.answered + '</b><span>answers</span></div>' +

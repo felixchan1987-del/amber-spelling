@@ -308,3 +308,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 /* doll in room */
 .ritem.dollitem svg{display:block;width:1.8em;height:auto;pointer-events:none}
 .ib .mini svg{width:30px;height:45px}
+
+/* multiple dolls */
+.dpick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:4px}
+.dp{flex:none;width:72px;border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:6px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid transparent}
+.dp svg{width:34px;height:51px}
+.dp small{font-size:11px;font-weight:800;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp.on{border-color:var(--brand)}
+.dp.add span{font-size:30px;line-height:51px;color:var(--brand);font-weight:900}
+.dname{margin-top:6px;font-weight:900;font-size:18px;background:#fff;padding:6px 14px;border-radius:99px;box-shadow:var(--shadow)}
