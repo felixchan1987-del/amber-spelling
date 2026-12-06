@@ -138,7 +138,7 @@
       '<div class="bar"><i style="width:' + (doneCount / 40 * 100) + '%"></i></div>';
     if (nd) h += '<button class="btn block big" data-go="' + nd + '">▶ Start Day ' + nd + '</button>';
     h += '<div class="tiles">' +
-      '<button class="tile arcade" data-arcade><span class="ti">🎮</span><b>Arcade</b><small>4 word games</small></button>' +
+      '<button class="tile arcade" data-arcade><span class="ti">🎮</span><b>Arcade</b><small>5 word games</small></button>' +
       '<button class="tile shop" data-shop><span class="ti">🛍️</span><b>Shop</b><small>Spend your coins</small></button>' +
       '<button class="tile room" data-room><span class="ti">🏠</span><b>My Room</b><small>Decorate it!</small></button>' +
       '<button class="tile dolly" data-doll><span class="ti">👗</span><b>My Doll</b><small>Dress her up</small></button>' +
