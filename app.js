@@ -375,7 +375,8 @@
     { id: "bubble", icon: "🫧", name: "Bubble Pop", desc: "Pop the bubble with the right spelling before it floats away!", run: bubbleGame },
     { id: "builder", icon: "🧩", name: "Letter Builder", desc: "Tap the letter tiles in the right order to build the word.", run: builderGame },
     { id: "speed", icon: "⚡", name: "Speed Check", desc: "Right or wrong? Answer as many as you can in 60 seconds.", run: speedGame },
-    { id: "rocket", icon: "🚀", name: "Rocket Rescue", desc: "Guess the letters to fuel the rocket and blast off!", run: rocketGame }
+    { id: "rocket", icon: "🚀", name: "Rocket Rescue", desc: "Guess the letters to fuel the rocket and blast off!", run: rocketGame },
+    { id: "wsearch", icon: "🔎", name: "Word Search", desc: "Find your spelling words hidden in the letter grid!", run: wordSearchGame }
   ];
   function arcade() {
     var h = '<div class="wrap">' + topbar(true) + '<h2 class="pagetitle">🎮 Arcade</h2><p class="sub">Play with the words you have learned. Every right answer earns coins!</p><div class="games">';
@@ -510,6 +511,101 @@
       t--; var el = document.getElementById("time"); if (el) el.textContent = t;
       if (t <= 0) gameOver("speed", "Time's up!", score, score + " points · " + answered + " answered", Math.ceil(score / 2), speedGame);
     }, 1000);
+  }
+
+  // Word Search
+  function wordSearchGame() {
+    var N = 10, DIRS = [[0, 1], [1, 0], [1, 1]], COLS = ["#ffd166", "#8fd3ff", "#b9f2a1", "#ffb3d1", "#d0b8ff", "#ffc49b", "#9ff0e0", "#f7e08a"];
+    var cand = draw(14, function (w) { return /^[a-z]+$/i.test(w) && w.length >= 3 && w.length <= 9; });
+    cand.sort(function (a, b) { return b.length - a.length; });
+    var grid = [], placed = [];
+    for (var r = 0; r < N; r++) { grid.push([]); for (var c = 0; c < N; c++) grid[r].push(""); }
+    cand.forEach(function (w) {
+      if (placed.length >= 8) return;
+      var lw = w.toLowerCase();
+      for (var t = 0; t < 300; t++) {
+        var d = pick(DIRS), r0 = Math.floor(Math.random() * N), c0 = Math.floor(Math.random() * N);
+        var r1 = r0 + d[0] * (lw.length - 1), c1 = c0 + d[1] * (lw.length - 1);
+        if (r1 >= N || c1 >= N) continue;
+        var ok = true;
+        for (var i = 0; i < lw.length; i++) { var g = grid[r0 + d[0] * i][c0 + d[1] * i]; if (g && g !== lw[i]) { ok = false; break; } }
+        if (!ok) continue;
+        var cells = [];
+        for (i = 0; i < lw.length; i++) { grid[r0 + d[0] * i][c0 + d[1] * i] = lw[i]; cells.push((r0 + d[0] * i) * N + c0 + d[1] * i); }
+        placed.push({ w: w, cells: cells, found: false });
+        return;
+      }
+    });
+    var abc = "abcdefghijklmnoprstuwy";
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (!grid[r][c]) grid[r][c] = abc[Math.floor(Math.random() * abc.length)];
+    placed.sort(function (a, b) { return a.w.localeCompare(b.w); });
+    var start = Date.now(), nFound = 0, hints = 0;
+    var h = gameHeader("🔎 Word Search", '<div class="pill">⏱ <b id="clock">0:00</b></div><div class="pill"><b id="nf">0</b>/' + placed.length + '</div>') +
+      '<div class="card"><p class="prompt" style="margin-bottom:10px">Find these words. Drag across a word, or tap its first and last letter.</p>' +
+      '<div class="wlist">' + placed.map(function (p, k) { return '<button class="wl word" data-w="' + k + '">' + esc(p.w) + '</button>'; }).join("") + '</div>' +
+      '<div class="wgrid" id="wg" style="grid-template-columns:repeat(' + N + ',1fr)">' +
+      grid.map(function (row, r) { return row.map(function (ch, c) { return '<div class="wc word" data-i="' + (r * N + c) + '">' + ch + '</div>'; }).join(""); }).join("") +
+      '</div><div class="row2"><button class="btn alt" id="hint">💡 Hint</button></div><div class="feedback" id="fb"></div></div></div>';
+    view(h); wireBack();
+    var cellsEl = app.querySelectorAll(".wc");
+    every(function () { var el = document.getElementById("clock"), t = Math.floor((Date.now() - start) / 1000); if (el) el.textContent = Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); }, 1000);
+    app.querySelectorAll(".wl").forEach(function (b) { b.onclick = function () { sayWord(placed[+b.dataset.w].w); }; });
+    function line(a, b) {
+      var ra = Math.floor(a / N), ca = a % N, rb = Math.floor(b / N), cb = b % N, dr = rb - ra, dc = cb - ca;
+      var len = Math.max(Math.abs(dr), Math.abs(dc));
+      if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) return null;
+      var out = [];
+      for (var i = 0; i <= len; i++) out.push((ra + (len ? dr / len : 0) * i) * N + ca + (len ? dc / len : 0) * i);
+      return out;
+    }
+    function paint(sel) { cellsEl.forEach(function (c) { c.classList.remove("sel"); }); (sel || []).forEach(function (i) { cellsEl[i].classList.add("sel"); }); }
+    function check(sel) {
+      paint(null);
+      if (!sel || sel.length < 2) return;
+      var key = sel.join(","), rkey = sel.slice().reverse().join(",");
+      var hit = placed.filter(function (p) { return !p.found && (p.cells.join(",") === key || p.cells.join(",") === rkey); })[0];
+      var fb = document.getElementById("fb");
+      if (!hit) { beep(false); fb.className = "feedback show bad"; fb.innerHTML = "Not a word on the list — keep looking!"; return; }
+      hit.found = true; nFound++;
+      var col = COLS[(nFound - 1) % COLS.length];
+      hit.cells.forEach(function (i) { cellsEl[i].classList.add("found"); cellsEl[i].style.background = col; });
+      var lb = app.querySelector('.wl[data-w="' + placed.indexOf(hit) + '"]'); lb.classList.add("done"); lb.style.background = col;
+      document.getElementById("nf").textContent = nFound;
+      rightOnce(hit.w); addCoins(1); coinBurst(1, lb); save(); beep(true); say(hit.w);
+      fb.className = "feedback show good"; fb.innerHTML = "🎉 " + pick(CHEERS) + ' <span class="word">' + esc(hit.w) + '</span>';
+      if (nFound === placed.length) {
+        var secs = Math.floor((Date.now() - start) / 1000), coins = Math.max(2, placed.length - hints);
+        later(function () { gameOver("wsearch", "Puzzle solved!", placed.length - hints, "Found all " + placed.length + " words in " + Math.floor(secs / 60) + ":" + ("0" + secs % 60).slice(-2) + (hints ? " · " + hints + " hint" + (hints > 1 ? "s" : "") : " · no hints!"), coins, wordSearchGame); }, 1200);
+      }
+    }
+    // pointer: drag from first to last letter, or tap first then last
+    var wg = document.getElementById("wg"), anchor = null, dragging = false, startCell = null;
+    function cellAt(e) { var el = document.elementFromPoint(e.clientX, e.clientY); return el && el.classList.contains("wc") ? +el.dataset.i : null; }
+    wg.addEventListener("pointerdown", function (e) {
+      var i = cellAt(e); if (i === null) return;
+      e.preventDefault(); dragging = true; startCell = i;
+      if (anchor === null) paint([i]); else paint(line(anchor, i) || [i]);
+    });
+    wg.addEventListener("pointermove", function (e) {
+      if (!dragging) return; var i = cellAt(e); if (i === null) return;
+      paint(line(anchor !== null ? anchor : startCell, i) || [anchor !== null ? anchor : startCell]);
+    });
+    function up(e) {
+      if (!dragging) return; dragging = false;
+      var i = cellAt(e); if (i === null) i = startCell;
+      if (anchor !== null) { var a = anchor; anchor = null; check(line(a, i)); return; }
+      if (i === startCell) { anchor = i; paint([i]); cellsEl[i].classList.add("anchor"); return; }
+      check(line(startCell, i));
+    }
+    wg.addEventListener("pointerup", up); wg.addEventListener("pointercancel", function () { dragging = false; paint(null); });
+    wg.addEventListener("pointerup", function () { cellsEl.forEach(function (c) { if (anchor === null) c.classList.remove("anchor"); }); });
+    on("#hint", "click", function () {
+      var left = placed.filter(function (p) { return !p.found; }); if (!left.length) return;
+      var p = pick(left); hints++;
+      var c0 = cellsEl[p.cells[0]]; c0.classList.remove("flash"); void c0.offsetWidth; c0.classList.add("flash");
+      sayWord(p.w);
+      var fb = document.getElementById("fb"); fb.className = "feedback show"; fb.innerHTML = '💡 <span class="word">' + esc(p.w) + '</span> starts at the flashing letter.';
+    });
   }
 
   // Rocket Rescue (letter guessing)

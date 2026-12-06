@@ -317,3 +317,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .dp.on{border-color:var(--brand)}
 .dp.add span{font-size:30px;line-height:51px;color:var(--brand);font-weight:900}
 .dname{margin-top:6px;font-weight:900;font-size:18px;background:#fff;padding:6px 14px;border-radius:99px;box-shadow:var(--shadow)}
+
+/* word search */
+.game.g-wsearch{background:linear-gradient(135deg,#43c6ac,#2a9d8f)}
+.wlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.wl{padding:6px 10px;border-radius:10px;background:#f3ebdf;font-size:18px;font-weight:700}
+.wl.done{text-decoration:line-through;text-decoration-thickness:2px;color:#5b5470}
+.wgrid{display:grid;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbf8f3;padding:6px;border-radius:14px}
+.wc{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(17px,5vw,24px);font-weight:700;border-radius:8px;background:#fff;cursor:pointer;transition:background .15s}
+.wc.sel{background:#c9b8ff!important;color:#2b0a63;transform:scale(1.05)}
+.wc.anchor{outline:3px solid var(--brand)}
+.wc.found{color:#2b2340}
+.wc.flash{animation:flash .5s 4}
+@keyframes flash{50%{background:#ff7a59;color:#fff}}
+.feedback.show:not(.good):not(.bad){display:block;background:#fff4d6;color:#8a5a00}
