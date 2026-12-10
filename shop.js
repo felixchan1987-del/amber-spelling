@@ -36,6 +36,18 @@
     ["🏆", "Trophy", 80], ["🧁", "Cupcake", 20], ["🍰", "Cake", 35], ["🌙", "Moon light", 35], ["🎈", "Balloons", 20],
     ["🐠", "Fish", 45], ["🐈", "Cat", 60], ["🐕", "Dog", 60], ["🐇", "Bunny", 50], ["🦄", "Unicorn", 90]
   ].map(function (d, i) { return { id: "d" + i, e: d[0], name: d[1], price: d[2] }; });
+  var POOL_SVG = '<svg class="pool-svg" viewBox="0 0 160 96" aria-label="Swimming pool">' +
+    '<rect x="2" y="8" width="156" height="84" rx="22" fill="#eef5fb" stroke="#c7d6e4" stroke-width="3"/>' +
+    '<path d="M2 30 H158 M2 52 H158 M2 74 H158 M40 8 V92 M80 8 V92 M120 8 V92" stroke="#d7e3ee" stroke-width="2"/>' +
+    '<rect x="14" y="20" width="132" height="62" rx="16" fill="#38b6f0"/><rect x="14" y="20" width="132" height="62" rx="16" fill="url(#poolg)"/>' +
+    '<defs><linearGradient id="poolg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0ff" stop-opacity=".9"/><stop offset="1" stop-color="#1e88d6" stop-opacity=".6"/></linearGradient></defs>' +
+    '<path class="ripple" d="M30 40 q8 -5 16 0 t16 0 M84 58 q8 -5 16 0 t16 0 M40 66 q8 -5 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>' +
+    '<path d="M126 4 V34 M140 4 V34" stroke="#9aa6b2" stroke-width="4" stroke-linecap="round"/><path d="M126 14 H140 M126 24 H140" stroke="#9aa6b2" stroke-width="3"/>' +
+    '<text x="28" y="31" font-size="12">✨</text></svg>';
+  DECOR.push({ id: "d-pool", e: POOL_SVG, name: "Swimming pool", price: 120 });
+  DECOR.push({ id: "d-float", e: "🛟", name: "Pool ring", price: 25 });
+  DECOR.push({ id: "d-dolphin", e: "🐬", name: "Dolphin", price: 60 });
+  DECOR.push({ id: "d-shell", e: "🐚", name: "Seashell", price: 15 });
 
   var HAIR = [
     { id: "hc-brown", name: "Brown", price: 0, c: "#6b4226" }, { id: "hc-black", name: "Black", price: 0, c: "#2a2220" },
@@ -200,7 +212,7 @@
       else if (/^w-/.test(x.id)) S().room.wall = x.id; else if (/^f-/.test(x.id)) S().room.floor = x.id;
       A.save(); A.fanfare(); A.confetti();
       var isRoom = !x.kind && /^[wfd]/.test(x.id) && !/^dr-/.test(x.id);
-      m.innerHTML = '<div class="mbox"><div class="mprev big">' + prev + '</div><h3>' + (x.kind ? "Meet your new " + (x.kind === "girl" ? "friend" : x.name.toLowerCase()) + "! 🎉" : "It\'s yours! 🎉") + '</h3><p>' + (x.kind ? "She comes with her own outfit. Give her a name!" : isRoom ? (/^d\d/.test(x.id) ? "Put it in your room!" : "Your room has a new look!") : "Your doll is wearing it now!") + '</p>' +
+      m.innerHTML = '<div class="mbox"><div class="mprev big">' + prev + '</div><h3>' + (x.kind ? "Meet your new " + (x.kind === "girl" ? "friend" : x.name.toLowerCase()) + "! 🎉" : "It\'s yours! 🎉") + '</h3><p>' + (x.kind ? "She comes with her own outfit. Give her a name!" : isRoom ? (/^d(\d|-)/.test(x.id) ? "Put it in your room!" : "Your room has a new look!") : "Your doll is wearing it now!") + '</p>' +
         '<div class="mrow"><button class="btn alt" id="mmore">Keep shopping</button><button class="btn" id="mgo">' + (isRoom ? "🏠 Go to my room" : "👗 See my doll") + '</button></div></div>';
       document.getElementById("mmore").onclick = shop;
       document.getElementById("mgo").onclick = isRoom ? room : doll;
@@ -222,6 +234,10 @@
     return "❓";
   }
   var selected = null;
+  function swimming(it, R) {
+    if (!isDollItem(it.id) || !dollOf(it.id) || dollOf(it.id).kind !== "mermaid") return false;
+    return R.items.some(function (p) { return p.id === "d-pool" && Math.abs(p.x - it.x) < 14 * (p.s || 1) && Math.abs(p.y - it.y) < 16 * (p.s || 1); });
+  }
   function room() {
     dolls();
     var R = S().room, wall = ALL[R.wall] || WALLS[0], floor = ALL[R.floor] || FLOORS[0];
@@ -229,7 +245,7 @@
     var inv = roomItems();
     var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">🏠 My Room</h2><p class="sub">Tap a thing below to put it in your room (your doll too!). Drag to move it, tap it to make it bigger or smaller.</p>' +
       '<div class="roombox" id="rb"><div class="rwall" style="background:' + wall.css.replace(/"/g, "'") + '"></div><div class="rfloor" style="background:' + floor.css.replace(/"/g, "'") + '"></div>' +
-      R.items.map(function (it, k) { return '<div class="ritem' + (isDollItem(it.id) ? " dollitem" : "") + (selected === k ? " sel" : "") + '" data-k="' + k + '" style="left:' + it.x + '%;top:' + it.y + '%;font-size:' + (it.s || 1) * 3.4 + 'em;transform:translate(-50%,-50%)' + (it.f ? " scaleX(-1)" : "") + '">' + (isDollItem(it.id) ? (dollOf(it.id) ? dollSVG(dollOf(it.id), 60) : "") : emojiFor(it.id)) + '</div>'; }).join("") +
+      R.items.map(function (it, k) { return '<div class="ritem' + (isDollItem(it.id) ? " dollitem" : "") + (it.id === "d-pool" ? " poolitem" : "") + (swimming(it, R) ? " swimming" : "") + (selected === k ? " sel" : "") + '" data-k="' + k + '" style="left:' + it.x + '%;top:' + it.y + '%;font-size:' + (it.s || 1) * 3.4 + 'em;transform:translate(-50%,-50%)' + (it.f ? " scaleX(-1)" : "") + '">' + (isDollItem(it.id) ? (dollOf(it.id) ? dollSVG(dollOf(it.id), 60) : "") : emojiFor(it.id)) + '</div>'; }).join("") +
       '</div><div class="rtools" id="rt"' + (selected === null ? " hidden" : "") + '><button class="btn alt" data-act="small">➖</button><button class="btn alt" data-act="big">➕</button><button class="btn alt" data-act="flip">↔️</button><button class="btn alt" data-act="back">⬇️ Back</button><button class="btn alt" data-act="front">⬆️ Front</button><button class="btn alt" data-act="del">🗑️</button></div>' +
       '<div class="section-title">My things</div>' +
       (inv.length ? '<div class="inv">' + inv.map(function (x) { return '<button class="ib' + (placed[x.id] ? " used" : "") + '" data-add="' + x.id + '">' + x.e + '</button>'; }).join("") + '</div>' : '<p class="sub">Nothing yet — buy furniture in the Shop, or finish a day to win a sticker!</p>') +
@@ -284,7 +300,7 @@
           el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
           selected = k; A.save();
           document.getElementById("rt").hidden = false;
-          if (!moved) A.pop();
+          if (!moved) A.pop(); else if (isDollItem(it.id) || it.id === "d-pool") room();
         }
         el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
       });
