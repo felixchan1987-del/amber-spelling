@@ -22,3 +22,9 @@ Rebuild with:
 ```
 cd tools && python3 make_data.py ../data.js
 ```
+
+## Writing Week
+One NAPLAN-style writing topic a week (12 weeks), alternating narrative and persuasive. Plan → write (optional 40-minute timer) → "Penny the Pencil" checks it:
+- Always on (offline): spelling (from the word bank + common slips), capitals, "I", doubled words, "should of", "we was", "a/an", run-on sentences, plain words, paragraphing and text-type tips.
+- Optional Super Coach: with an Anthropic API key entered in the grown-ups settings (stored only on the device), each piece is marked against the 10 NAPLAN writing criteria with highlighted mistakes, suggestions, wow-word upgrades and a note for parents.
+Writing time does not count towards the daily game-time limit.

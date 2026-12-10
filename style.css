@@ -331,3 +331,70 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .wc.flash{animation:flash .5s 4}
 @keyframes flash{50%{background:#ff7a59;color:#fff}}
 .feedback.show:not(.good):not(.bad){display:block;background:#fff4d6;color:#8a5a00}
+
+/* ---------- writing week ---------- */
+.tile.write{background:linear-gradient(135deg,#ffe29f,#ffa99f);color:#4a1d00}
+.wweeks{display:grid;gap:10px}
+.wweek{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#fff;box-shadow:var(--shadow);text-align:left;border-left:8px solid #ffb84d}
+.wweek.persuasive{border-left-color:#7c4dff}
+.wweek.now{outline:3px solid var(--brand-2)}
+.wweek.locked{opacity:.5;box-shadow:none}
+.wweek .wi{font-size:34px;width:48px;text-align:center;flex:none}
+.wweek .wt{display:flex;flex-direction:column;gap:2px}
+.wweek small{font-weight:800;color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.wweek b{font-size:18px;font-weight:900}
+.wweek em{font-style:normal;font-weight:800;font-size:13px;color:#a76400}
+.stim{margin-bottom:12px;border-top:8px solid #ffb84d}
+.stim.persuasive{border-top-color:#7c4dff}
+.stimtag{font-weight:900;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.6px}
+.stim h2{margin:6px 0 8px;font-size:24px;font-weight:900}
+.stimtext{font-family:Andika,sans-serif;font-size:20px;line-height:1.5;margin:0 0 12px}
+.ideas{margin:0;padding-left:20px;color:var(--soft);font-weight:700;line-height:1.6}
+.toolkit{margin-bottom:12px}
+.toolkit summary,details.card summary{font-weight:900;cursor:pointer;font-size:17px}
+.toolkit ul{margin:10px 0 0;padding-left:20px;font-weight:700;line-height:1.7}
+.plan{display:grid;gap:10px}
+.plan label{display:flex;flex-direction:column;gap:4px;font-size:15px}
+.plan textarea,.essay{font-family:Andika,sans-serif;font-size:18px;padding:10px 12px;border-radius:14px;border:3px solid var(--line);resize:vertical;width:100%;color:var(--ink);background:#fff;outline:none}
+.plan textarea:focus,.essay:focus{border-color:var(--brand)}
+.essay{min-height:320px;font-size:20px;line-height:1.6}
+.wcount{display:flex;justify-content:space-between;font-weight:900;margin:6px 2px 0}
+.pill.on{background:var(--brand);color:#fff}
+.thinking{padding:40px 20px}
+.pencil{font-size:64px;display:inline-block;animation:scribble .8s infinite}
+.pencil.sm{font-size:36px;animation:none}
+@keyframes scribble{0%,100%{transform:rotate(-12deg) translateX(-6px)}50%{transform:rotate(12deg) translateX(6px)}}
+.scorehead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.scorehead small{display:block;font-weight:800;color:var(--soft)}
+.scorehead b{font-size:30px;font-weight:900}
+.crit{display:grid;gap:10px}
+.cr .crt{display:flex;justify-content:space-between;font-weight:900}
+.crb{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0}
+.crb i{display:block;height:100%;background:linear-gradient(90deg,#ffb84d,#1fa971);border-radius:99px}
+.cr small{color:var(--soft);font-weight:700}
+.starlist{margin:0;padding-left:20px;font-weight:700;line-height:1.6;font-size:17px}
+.wish{font-weight:800;font-size:18px;margin:0;background:#efe7ff;padding:12px;border-radius:14px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.legend2 .hl{font-size:13px;font-weight:900;padding:4px 8px;border-radius:99px}
+.essayview{font-family:Andika,sans-serif;font-size:20px;line-height:1.8;background:#fbf8f3;padding:14px;border-radius:14px}
+mark.hl,.hl{background:none;color:inherit;border-radius:6px;padding:0 2px;cursor:pointer}
+.hl.spelling{background:#ffd6d6;box-shadow:inset 0 -3px 0 #e5484d}
+.hl.grammar{background:#d9ecff;box-shadow:inset 0 -3px 0 #2f80ed}
+.hl.punctuation{background:#fff0c2;box-shadow:inset 0 -3px 0 #e8a400}
+.hl.vocabulary{background:#e3f8e9;box-shadow:inset 0 -3px 0 #1fa971}
+mark.hl.on{outline:3px solid var(--ink)}
+.tipcard{margin-top:12px;padding:14px;border-radius:16px;animation:pop .2s;border:3px solid var(--line)}
+.tipcard.spelling{border-color:#e5484d;background:#fff5f5}
+.tipcard.grammar{border-color:#2f80ed;background:#f3f8ff}
+.tipcard.punctuation{border-color:#e8a400;background:#fffaf0}
+.tipcard.vocabulary{border-color:#1fa971;background:#f2fbf6}
+.tipcard p{margin:6px 0;font-weight:700;font-size:17px}
+.fixrow{font-size:20px;font-weight:700}
+.fixrow s{color:var(--bad)}
+.upg{margin:8px 0;font-weight:800;font-size:17px}
+.upg s{color:var(--bad)}
+.challenge{background:linear-gradient(135deg,#fff6e0,#ffe9f3)}
+.challenge p{font-weight:700;margin:6px 0 0}
+.fld{display:flex;flex-direction:column;gap:4px;font-weight:800;margin:10px 0}
+.fld input{font:inherit;padding:10px;border-radius:10px;border:2px solid var(--line)}
+.card + .card{margin-top:12px}

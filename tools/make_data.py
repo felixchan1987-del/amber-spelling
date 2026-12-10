@@ -59,7 +59,7 @@ for d, n in enumerate(sizes, start=1):
     days.append({"day": d, "q": words, "review": d in review_days, "fb": fallback})
 
 # lookup of every word (for review questions)
-bank = {w["w"]: {k: w[k] for k in ("s", "m", "l")} for w in order}
+bank = {w["w"]: dict({k: w[k] for k in ("s", "m", "l")}, **({"h": 1} if w["h"] else {})) for w in order}
 for day in days:
     for w in day["q"]:
         del w["h"]

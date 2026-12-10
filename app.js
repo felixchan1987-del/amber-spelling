@@ -12,7 +12,7 @@
   function eggPrice() { return 40 + 5 * store.eggs.length; }
 
   // ---------- storage ----------
-  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, dolls: null, dollIdx: 0, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
+  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, dolls: null, dollIdx: 0, writing: null, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -60,7 +60,7 @@
   function stopTimers() { timers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); timers = []; document.onkeydown = null; }
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function every(fn, ms) { timers.push(setInterval(fn, ms)); }
-  function view(html) { stopTimers(); if (window.speechSynthesis) speechSynthesis.cancel(); app.innerHTML = html; window.scrollTo(0, 0); }
+  function view(html) { window.ASQ_writing = false; stopTimers(); if (window.speechSynthesis) speechSynthesis.cancel(); app.innerHTML = html; window.scrollTo(0, 0); }
 
   // ---------- sound ----------
   var actx = null;
@@ -142,6 +142,7 @@
       '<button class="tile shop" data-shop><span class="ti">🛍️</span><b>Shop</b><small>Spend your coins</small></button>' +
       '<button class="tile room" data-room><span class="ti">🏠</span><b>My Room</b><small>Decorate it!</small></button>' +
       '<button class="tile dolly" data-doll><span class="ti">👗</span><b>My Doll</b><small>Dress her up</small></button>' +
+      '<button class="tile write wide" data-write><span class="ti">✍️</span><b>Writing Week</b><small>NAPLAN writing coach</small></button>' +
       '<button class="tile book wide" data-book><span class="ti">📒</span><b>Sticker book</b><small>' + stickers + '/60 collected</small></button>' +
       '</div>' +
       '<div class="section-title">My 40-day map · ⭐ ' + stars + '</div><div class="days">';
@@ -162,6 +163,7 @@
     on("[data-arcade]", "click", arcade);
     on("[data-book]", "click", book);
     on("[data-shop]", "click", function () { window.ASQ.shop(); });
+    on("[data-write]", "click", function () { window.ASQ.writing(); });
     on("[data-room]", "click", function () { window.ASQ.room(); });
     on("[data-doll]", "click", function () { window.ASQ.doll(); });
   }
@@ -717,7 +719,7 @@
   setInterval(function () {
     var t = todayStats();
     if (locked) { if (secsLeft() > 0) unlock(); return; }   // new day or more time given
-    if (document.hidden) return;
+    if (document.hidden || window.ASQ_writing) return;
     t.secs++;
     if (t.secs % 10 === 0) save();
     var left = secsLeft(), el = document.getElementById("tleft");
@@ -731,7 +733,7 @@
 
   window.ASQ = {
     get store() { return store; }, save: save, view: view, topbar: topbar, wireHome: wireHome, home: home, on: on, esc: esc,
-    confetti: confetti, fanfare: fanfare, tone: tone, pop: pop, later: later, coinBurst: coinBurst,
+    confetti: confetti, fanfare: fanfare, addCoins: addCoins, toast: toast, markPlayed: markPlayed, today: today, beep: beep, say: say, tone: tone, pop: pop, later: later, coinBurst: coinBurst,
     DAY_STICKERS: DAY_STICKERS, EGG_STICKERS: EGG_STICKERS
   };
   home();
