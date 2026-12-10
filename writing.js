@@ -78,12 +78,15 @@
   // ---------- writing home ----------
   function writing() {
     var now = weekNow();
+    var tn = TOPICS[now];
     var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">✍️ Writing Week</h2>' +
-      '<p class="sub">A new topic every week. Plan, write, then let Penny the Pencil ✏️ check it!</p><div class="wweeks">';
+      '<div class="pennyhero">' + A.penny("cheer", 86) + '<div class="say">Hi Amber! I\'m <b>Penny the Pencil</b>. This week we\'re writing ' + (tn.type === "narrative" ? "a <b>story</b>" : "to <b>persuade</b>") + ' about <b>' + esc(tn.title) + '</b>! ' + tn.icon + '</div></div>' +
+      '<button class="bigweek" data-wk="' + now + '">' + A.scene(now) + '<span class="bwlabel"><small>Week ' + (now + 1) + ' · ' + (tn.type === "narrative" ? "📖 Story" : "📣 Persuasive") + '</small><b>' + esc(tn.title) + '</b><em>Start writing ➜</em></span></button>' +
+      '<div class="section-title">All writing weeks</div><div class="wweeks">';
     TOPICS.forEach(function (t, i) {
       var open = i <= now, e = (W().entries[i] || []), last = e[e.length - 1];
       h += '<button class="wweek ' + t.type + (i === now ? " now" : "") + (open ? "" : " locked") + '" data-wk="' + i + '"' + (open ? "" : " disabled") + '>' +
-        '<span class="wi">' + (open ? t.icon : "🔒") + '</span><span class="wt"><small>Week ' + (i + 1) + ' · ' + (t.type === "narrative" ? "Story" : "Persuasive") + '</small><b>' + (open ? esc(t.title) : "Coming soon") + '</b>' +
+        '<span class="wthumb">' + (open ? A.scene(i, "thumb") : '<span class="lockic">🔒</span>') + '</span><span class="wt"><small>Week ' + (i + 1) + ' · ' + (t.type === "narrative" ? "Story" : "Persuasive") + '</small><b>' + (open ? esc(t.title) : "Coming soon") + '</b>' +
         (last ? '<em>' + (last.fb && last.fb.total != null ? "🏅 " + last.fb.total + "/" + last.fb.max : "✓ checked") + ' · ' + e.length + ' draft' + (e.length > 1 ? "s" : "") + '</em>' : (i === now ? "<em>This week's topic!</em>" : "")) + '</span></button>';
     });
     h += '</div><button class="parent-link" id="wset">Grown-ups: writing coach settings</button></div>';
@@ -98,9 +101,12 @@
     var t = TOPICS[wk], d = W().drafts[wk] || { plan: ["", "", ""], text: "" };
     var h = '<div class="wrap"><div class="top"><button class="iconbtn" data-back aria-label="Back">←</button><b class="gtitle">Week ' + (wk + 1) + '</b><div class="spacer"></div>' +
       '<button class="pill" id="tmr">⏱ <b id="tm">40:00</b></button></div>' +
-      '<div class="card stim ' + t.type + '"><div class="stimtag">' + (t.type === "narrative" ? "📖 Narrative · write a story" : "📣 Persuasive · convince the reader") + '</div>' +
+      '<div class="card stim ' + t.type + '"><div class="stimpic">' + A.scene(wk, "big") + '</div><div class="stimtag">' + (t.type === "narrative" ? "📖 Narrative · write a story" : "📣 Persuasive · convince the reader") + '</div>' +
       '<h2>' + t.icon + ' ' + esc(t.title) + '</h2><p class="stimtext">' + esc(t.prompt) + '</p>' +
       '<button class="speak" id="rd">🔊 Read it to me</button><ul class="ideas">' + t.ideas.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div>' +
+      '<div class="spinner card"><div class="spinhead">' + A.penny("think", 46) + '<div><b>' + (t.type === "narrative" ? "Stuck? Spin for a story idea!" : "Need a powerful sentence starter?") + '</b><br><small>' + (t.type === "narrative" ? "Character + place + problem" : "Use one to hook your reader") + '</small></div></div>' +
+      '<div class="reels" id="reels">' + (t.type === "narrative" ? '<span class="reel">❔</span><span class="reel">❔</span><span class="reel">❔</span>' : '<span class="reel wide">❔</span>') + '</div>' +
+      '<button class="btn" id="spin">🎰 Spin!</button></div>' +
       '<details class="card toolkit"><summary>🧰 Writer\'s toolkit</summary><ul>' + TOOLKIT[t.type].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></details>' +
       '<div class="card"><div class="section-title" style="margin-top:0">1. Plan (5 minutes)</div><div class="plan">' +
       PLAN[t.type].map(function (p, i) { return '<label><b>' + p[0] + '</b><textarea rows="2" data-plan="' + i + '" placeholder="' + esc(p[1]) + '">' + esc(d.plan[i] || "") + '</textarea></label>'; }).join("") + '</div>' +
@@ -112,6 +118,20 @@
     A.view(h); window.ASQ_writing = true;
     A.on("[data-back]", "click", writing);
     A.on("#rd", "click", function () { A.say(t.title + ". " + t.prompt); });
+    A.on("#spin", "click", function () {
+      var reels = app.querySelectorAll(".reel"), lists = A.SPIN[t.type], n = 0;
+      reels.forEach(function (r) { r.classList.add("spinning"); });
+      var iv = setInterval(function () {
+        n++;
+        reels.forEach(function (r, k) { var L = lists[k]; r.textContent = L[Math.floor(Math.random() * L.length)]; });
+        if (n > 12) {
+          clearInterval(iv); reels.forEach(function (r) { r.classList.remove("spinning"); r.classList.add("landed"); });
+          A.fanfare();
+          if (t.type === "narrative") A.say("Your story is about " + reels[0].textContent + ", " + reels[1].textContent + ", who " + reels[2].textContent + ".");
+          else A.say(reels[0].textContent);
+        } else A.pop();
+      }, 90);
+    });
     var essay = document.getElementById("essay");
     function persist() {
       W().drafts[wk] = { plan: [].map.call(app.querySelectorAll("[data-plan]"), function (x) { return x.value; }), text: essay.value };
@@ -249,7 +269,7 @@
 
   function runCheck(wk, text) {
     var t = TOPICS[wk], c = coach();
-    A.view('<div class="wrap"><div class="card center thinking"><div class="pencil">✏️</div><h2>Penny is reading your writing…</h2><p class="sub">' + (c.key ? "Checking it the NAPLAN way. This takes about 20 seconds." : "Looking for spelling, capitals and wow words!") + '</p></div></div>');
+    A.view('<div class="wrap"><div class="card center thinking"><div class="pennythink">' + A.penny("think", 110) + '<div class="dots"><i></i><i></i><i></i></div></div><h2>Penny is reading your writing…</h2><p class="sub">' + (c.key ? "Checking it the NAPLAN way. This takes about 20 seconds." : "Looking for spelling, capitals and wow words!") + '</p></div></div>');
     window.ASQ_writing = true;
     function done(fb) {
       var list = W().entries[wk] = W().entries[wk] || [];
@@ -281,7 +301,11 @@
     var t = TOPICS[wk], e = W().entries[wk][idx], fb = e.fb;
     var counts = {}; fb.highlights.forEach(function (h) { counts[h.type] = (counts[h.type] || 0) + 1; });
     var h = '<div class="wrap"><div class="top"><button class="iconbtn" data-back aria-label="Back">←</button><b class="gtitle">Penny\'s feedback</b><div class="spacer"></div><div class="pill">🪙 <b id="coins">' + S().coins + '</b></div></div>';
-    if (coins) h += '<div class="earn"><span>🪙 +' + coins + ' coins for your writing!</span></div>';
+    var pct = fb.mode === "super" && fb.max ? fb.total / fb.max : Math.max(0, Math.min(0.85, 0.35 + Math.min(words(e.text), 250) / 600 - fb.highlights.length / Math.max(1, words(e.text)) * 1.5 + (e.text.split(/\n\s*\n/).filter(function (p) { return p.trim(); }).length >= 3 ? 0.1 : 0)));
+    var lv = A.level(pct), expr = pct >= 0.65 ? "cheer" : pct >= 0.45 ? "wink" : "happy";
+    var cheer = pct >= 0.8 ? "WOW, Amber! That's seriously good writing! 🤩" : pct >= 0.6 ? "Ooh, I loved reading this! Let's make it even better. 😄" : pct >= 0.45 ? "Great work! I found some treasure to polish. 💎" : "Every writer starts somewhere — let's level up together! 🚀";
+    h += '<div class="fbhero"><div class="fbpenny">' + A.penny(expr, 92) + '</div><div class="say big">' + cheer + '</div></div>' +
+      '<div class="levelbadge"><span class="lvic">' + lv[1] + '</span><div><small>Writer level</small><b>' + lv[2] + '</b></div>' + (coins ? '<span class="lvcoins">🪙 +' + coins + '</span>' : "") + '</div>';
     if (fb.note) h += '<p class="sub">' + esc(fb.note) + '</p>';
     if (fb.mode === "super" && fb.scores) {
       h += '<div class="card"><div class="scorehead"><div class="pencil sm">✏️</div><div><small>NAPLAN-style score</small><b>' + fb.total + ' / ' + fb.max + '</b></div></div><div class="crit">' +
@@ -310,7 +334,7 @@
         var x = fb.highlights[+m.dataset.h], ty = TYPE[x.type] || TYPE.grammar;
         app.querySelectorAll("mark.hl.on").forEach(function (y) { y.classList.remove("on"); }); m.classList.add("on");
         tip.hidden = false; tip.className = "tipcard " + x.type;
-        tip.innerHTML = '<b>' + ty[0] + ' ' + ty[1] + '</b><p>' + esc(x.tip || "") + '</p>' + (x.fix ? '<div class="fixrow"><s>' + esc(x.text) + '</s> → <span class="word">' + esc(x.fix) + '</span></div>' : "");
+        tip.innerHTML = '<div class="tiphead">' + A.penny(x.type === "vocabulary" ? "wink" : "wow", 34) + '<b>' + ty[0] + ' ' + ty[1] + '</b></div><p>' + esc(x.tip || "") + '</p>' + (x.fix ? '<div class="fixrow"><s>' + esc(x.text) + '</s> → <span class="word">' + esc(x.fix) + '</span></div>' : "");
         A.pop();
       };
     });
