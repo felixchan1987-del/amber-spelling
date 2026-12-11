@@ -28,3 +28,9 @@ One NAPLAN-style writing topic a week (12 weeks), alternating narrative and pers
 - Always on (offline): spelling (from the word bank + common slips), capitals, "I", doubled words, "should of", "we was", "a/an", run-on sentences, plain words, paragraphing and text-type tips.
 - Optional Super Coach: with an Anthropic API key entered in the grown-ups settings (stored only on the device), each piece is marked against the 10 NAPLAN writing criteria with highlighted mistakes, suggestions, wow-word upgrades and a note for parents.
 Writing time does not count towards the daily game-time limit.
+
+## OC Prep
+- Thinking Skills: 36 original critical-thinking/problem-solving questions (main idea, assumptions, strengthen/weaken, flawed reasoning, "who is right?", must-be-true, logic puzzles) plus generated ordering, code, calendar and position puzzles. Quick 10 (explanation after each) or full test (30 questions, 30 minutes).
+- Maths Reasoning: 20 question generators at about Year 4 level (unlimited fresh questions, no calculator). Quick 10 or full test (35 questions, 40 minutes).
+- Writing: 12 Selective-style prompts (story, persuasive, diary, letter), 30-minute timer, Penny feedback (Super Coach uses practice criteria, not official ones).
+- Results are saved with a review of every question; missed bank questions come back first.

@@ -61,15 +61,50 @@
     persuasive: ["Say your opinion clearly at the start 📣", "Give 3 reasons, each in its own paragraph ¶", "Use linking words: firstly, secondly, also, however, finally 🔗", "Use strong words: must, definitely, everyone, imagine… 💪", "Ask the reader a question: “Wouldn't you love…?” ❓", "Finish by saying your opinion again 🏁"]
   };
 
+  PLAN.diary = [["📅 When and where?", "Dear Diary, today…"], ["🎢 What happened?", "First… then… the best part was…"], ["💭 How did I feel?", "I felt… because…"]];
+  PLAN.letter = [["👋 Greeting & why I'm writing", "Dear …, I am writing to…"], ["📝 Details & reasons", "Firstly… Also…"], ["✍️ Sign-off", "Thank you for… Yours sincerely,"]];
+  TOOLKIT.diary = ["Write as “I” and talk to your diary 📔", "Say when and where it happened 📅", "Share your feelings and thoughts 💭", "Use vivid details so the reader can picture it 🎨", "Finish with what you learned or hope for next ✨"];
+  TOOLKIT.letter = ["Start with “Dear …,” and say why you are writing ✉️", "Use polite, clear language 🎩", "One paragraph for each point ¶", "Give reasons or examples 💡", "Finish with a sign-off: Yours sincerely, Amber ✍️"];
+  var LABEL = { narrative: ["📖", "Story", "Narrative · write a story"], persuasive: ["📣", "Persuasive", "Persuasive · convince the reader"], diary: ["📔", "Diary", "Diary entry · tell about your day"], letter: ["✉️", "Letter", "Letter · write to someone"] };
+
+  // Selective-style writing prompts (original) for the OC section
+  var OC_TOPICS = [
+    { type: "narrative", title: "The Last Door on the Left", icon: "🚪", prompt: "Write a story that begins with: “Nobody had opened the last door on the left for a hundred years…”", ideas: ["Who finally opens the door, and why?", "What is behind it — wonderful, strange or a little bit scary?", "How does the character change by the end?"] },
+    { type: "persuasive", title: "Should kids be paid for chores?", icon: "🧹", prompt: "Some families pay children pocket money for doing chores. Should children be paid for helping at home? Write to persuade a reader.", ideas: ["Is helping at home part of being in a family?", "Could earning money teach responsibility and saving?", "Think of an example from real life."] },
+    { type: "diary", title: "A Day as a Bird", icon: "🐦", prompt: "Imagine you woke up as a bird. Write a diary entry about your day.", ideas: ["What did you see from up high?", "What was tricky about being a bird?", "Would you want to be a bird again tomorrow?"] },
+    { type: "letter", title: "Dear Mayor", icon: "🏛️", prompt: "Write a letter to your local mayor asking for one change that would make your area better for children.", ideas: ["A new park, a bike path, a library, a crossing…?", "Why is it needed? Who would it help?", "Be polite and convincing!"] },
+    { type: "narrative", title: "The Invention", icon: "⚙️", prompt: "Write a story about a character who invents a machine that does something unexpected.", ideas: ["What was the machine supposed to do?", "What does it actually do?", "How is the problem solved?"] },
+    { type: "persuasive", title: "Are zoos a good idea?", icon: "🦒", prompt: "Some people think zoos protect animals. Others think animals should live only in the wild. What do you think? Persuade the reader.", ideas: ["Think about endangered animals and breeding programs.", "Think about space, freedom and natural behaviour.", "Answer the other side's best argument."] },
+    { type: "diary", title: "The Big Storm", icon: "⛈️", prompt: "Write a diary entry about a night when a huge storm hit your town.", ideas: ["What did you hear and see?", "Who were you with? What did you do?", "What did the town look like the next morning?"] },
+    { type: "narrative", title: "Footprints in the Sand", icon: "👣", prompt: "Write a story called “Footprints in the Sand”.", ideas: ["Whose footprints are they? Are they human?", "Where do they lead?", "Use your senses to describe the beach."] },
+    { type: "letter", title: "Letter to My Future Self", icon: "💌", prompt: "Write a letter to yourself to open when you are 18 years old.", ideas: ["What is your life like now?", "What do you hope you will have done?", "What advice would you give your future self?"] },
+    { type: "persuasive", title: "Everyone should learn a second language", icon: "🌏", prompt: "Should every child in Australia learn a second language at primary school? Write to persuade a reader.", ideas: ["Think about travel, friends, family and jobs.", "Is learning a language good for your brain?", "What might people who disagree say?"] },
+    { type: "narrative", title: "The Choice", icon: "⚖️", prompt: "Write a story about a character who has to make a difficult choice.", ideas: ["What are the two options?", "Why is it so hard to choose?", "What do they choose, and what happens next?"] },
+    { type: "persuasive", title: "Phones at primary school?", icon: "📱", prompt: "Should students be allowed to bring mobile phones to primary school? Persuade the reader.", ideas: ["Think about safety and contacting parents.", "Think about distraction and friendships.", "What rules might be fair?"] }
+  ];
+  var OC_CRIT = [["Ideas & imagination", 5], ["Structure & organisation", 5], ["Language & vocabulary", 5], ["Grammar, punctuation & spelling", 5]];
+
+  var NAPLAN_TRACK = { id: "naplan", title: "✍️ Writing Week", topics: TOPICS, weekly: true, state: "writing", minutes: 40, scene: true, unit: "Week" };
+  var OC_TRACK = { id: "oc", title: "✍️ OC & Selective Writing", topics: OC_TOPICS, weekly: false, state: "ocwriting", minutes: 30, scene: false, unit: "Prompt" };
+  var TR = NAPLAN_TRACK;
+  function critFor(t) { return TR.id === "oc" ? OC_CRIT : CRIT[t.type]; }
+  function pic(i, cls) {
+    if (TR.scene) return A.scene(i, cls);
+    var t = TR.topics[i];
+    return '<div class="ocbanner ' + (cls || "") + ' ' + t.type + '"><span>' + t.icon + '</span></div>';
+  }
+  function lab(type, k) { return (LABEL[type] || LABEL.narrative)[k]; }
+
   // ---------- state ----------
   function W() {
     var st = S();
-    if (!st.writing) st.writing = { start: A.today(), entries: {}, drafts: {} };
-    return st.writing;
+    if (!st[TR.state]) st[TR.state] = { start: A.today(), entries: {}, drafts: {} };
+    return st[TR.state];
   }
   function weekNow() {
+    if (!TR.weekly) return TR.topics.length - 1;
     var d0 = new Date(W().start + "T00:00:00"), d1 = new Date(A.today() + "T00:00:00");
-    return Math.min(TOPICS.length - 1, Math.max(0, Math.floor((d1 - d0) / 86400000 / 7)));
+    return Math.min(TR.topics.length - 1, Math.max(0, Math.floor((d1 - d0) / 86400000 / 7)));
   }
   function coach() { try { return JSON.parse(localStorage.getItem(KEYSTORE)) || {}; } catch (e) { return {}; } }
   function setCoach(c) { try { localStorage.setItem(KEYSTORE, JSON.stringify(c)); } catch (e) {} }
@@ -78,39 +113,39 @@
   // ---------- writing home ----------
   function writing() {
     var now = weekNow();
-    var tn = TOPICS[now];
-    var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">✍️ Writing Week</h2>' +
-      '<div class="pennyhero">' + A.penny("cheer", 86) + '<div class="say">Hi Amber! I\'m <b>Penny the Pencil</b>. This week we\'re writing ' + (tn.type === "narrative" ? "a <b>story</b>" : "to <b>persuade</b>") + ' about <b>' + esc(tn.title) + '</b>! ' + tn.icon + '</div></div>' +
-      '<button class="bigweek" data-wk="' + now + '">' + A.scene(now) + '<span class="bwlabel"><small>Week ' + (now + 1) + ' · ' + (tn.type === "narrative" ? "📖 Story" : "📣 Persuasive") + '</small><b>' + esc(tn.title) + '</b><em>Start writing ➜</em></span></button>' +
-      '<div class="section-title">All writing weeks</div><div class="wweeks">';
-    TOPICS.forEach(function (t, i) {
+    var tn = TR.topics[now];
+    var h = '<div class="wrap">' + A.topbar(true) + '<h2 class="pagetitle">' + TR.title + '</h2>' +
+      '<div class="pennyhero">' + A.penny("cheer", 86) + '<div class="say">' + (TR.weekly ? 'Hi Amber! I\'m <b>Penny the Pencil</b>. This week we\'re writing ' + (tn.type === "narrative" ? "a <b>story</b>" : "to <b>persuade</b>") + ' about <b>' + esc(tn.title) + '</b>! ' + tn.icon : 'Pick any prompt! In the Selective test you get <b>30 minutes</b> for one piece of writing. It could be a story, a persuasive piece, a diary entry or a letter. ✨') + '</div></div>' +
+      (TR.weekly ? '<button class="bigweek" data-wk="' + now + '">' + pic(now) + '<span class="bwlabel"><small>Week ' + (now + 1) + ' · ' + lab(tn.type, 0) + ' ' + lab(tn.type, 1) + '</small><b>' + esc(tn.title) + '</b><em>Start writing ➜</em></span></button>' : "") +
+      '<div class="section-title">' + (TR.weekly ? "All writing weeks" : "Writing prompts") + '</div><div class="wweeks">';
+    TR.topics.forEach(function (t, i) {
       var open = i <= now, e = (W().entries[i] || []), last = e[e.length - 1];
-      h += '<button class="wweek ' + t.type + (i === now ? " now" : "") + (open ? "" : " locked") + '" data-wk="' + i + '"' + (open ? "" : " disabled") + '>' +
-        '<span class="wthumb">' + (open ? A.scene(i, "thumb") : '<span class="lockic">🔒</span>') + '</span><span class="wt"><small>Week ' + (i + 1) + ' · ' + (t.type === "narrative" ? "Story" : "Persuasive") + '</small><b>' + (open ? esc(t.title) : "Coming soon") + '</b>' +
-        (last ? '<em>' + (last.fb && last.fb.total != null ? "🏅 " + last.fb.total + "/" + last.fb.max : "✓ checked") + ' · ' + e.length + ' draft' + (e.length > 1 ? "s" : "") + '</em>' : (i === now ? "<em>This week's topic!</em>" : "")) + '</span></button>';
+      h += '<button class="wweek ' + t.type + (i === now && TR.weekly ? " now" : "") + (open ? "" : " locked") + '" data-wk="' + i + '"' + (open ? "" : " disabled") + '>' +
+        '<span class="wthumb">' + (open ? pic(i, "thumb") : '<span class="lockic">🔒</span>') + '</span><span class="wt"><small>' + TR.unit + ' ' + (i + 1) + ' · ' + lab(t.type, 1) + '</small><b>' + (open ? esc(t.title) : "Coming soon") + '</b>' +
+        (last ? '<em>' + (last.fb && last.fb.total != null ? "🏅 " + last.fb.total + "/" + last.fb.max : "✓ checked") + ' · ' + e.length + ' draft' + (e.length > 1 ? "s" : "") + '</em>' : (i === now && TR.weekly ? "<em>This week's topic!</em>" : "")) + '</span></button>';
     });
     h += '</div><button class="parent-link" id="wset">Grown-ups: writing coach settings</button></div>';
     A.view(h); window.ASQ_writing = true;
-    A.wireHome();
+    if (TR.id === "oc") A.on("[data-home]", "click", function () { A.oc(); }); else A.wireHome();
     app.querySelectorAll("[data-wk]").forEach(function (b) { b.onclick = function () { editor(+b.dataset.wk); }; });
     A.on("#wset", "click", gate);
   }
 
   // ---------- editor ----------
   function editor(wk) {
-    var t = TOPICS[wk], d = W().drafts[wk] || { plan: ["", "", ""], text: "" };
-    var h = '<div class="wrap"><div class="top"><button class="iconbtn" data-back aria-label="Back">←</button><b class="gtitle">Week ' + (wk + 1) + '</b><div class="spacer"></div>' +
-      '<button class="pill" id="tmr">⏱ <b id="tm">40:00</b></button></div>' +
-      '<div class="card stim ' + t.type + '"><div class="stimpic">' + A.scene(wk, "big") + '</div><div class="stimtag">' + (t.type === "narrative" ? "📖 Narrative · write a story" : "📣 Persuasive · convince the reader") + '</div>' +
+    var t = TR.topics[wk], spinT = t.type === "persuasive" ? "persuasive" : "narrative", d = W().drafts[wk] || { plan: ["", "", ""], text: "" };
+    var h = '<div class="wrap"><div class="top"><button class="iconbtn" data-back aria-label="Back">←</button><b class="gtitle">' + TR.unit + ' ' + (wk + 1) + '</b><div class="spacer"></div>' +
+      '<button class="pill" id="tmr">⏱ <b id="tm">' + TR.minutes + ':00</b></button></div>' +
+      '<div class="card stim ' + t.type + '"><div class="stimpic">' + pic(wk, "big") + '</div><div class="stimtag">' + lab(t.type, 0) + ' ' + lab(t.type, 2) + '</div>' +
       '<h2>' + t.icon + ' ' + esc(t.title) + '</h2><p class="stimtext">' + esc(t.prompt) + '</p>' +
       '<button class="speak" id="rd">🔊 Read it to me</button><ul class="ideas">' + t.ideas.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div>' +
-      '<div class="spinner card"><div class="spinhead">' + A.penny("think", 46) + '<div><b>' + (t.type === "narrative" ? "Stuck? Spin for a story idea!" : "Need a powerful sentence starter?") + '</b><br><small>' + (t.type === "narrative" ? "Character + place + problem" : "Use one to hook your reader") + '</small></div></div>' +
-      '<div class="reels" id="reels">' + (t.type === "narrative" ? '<span class="reel">❔</span><span class="reel">❔</span><span class="reel">❔</span>' : '<span class="reel wide">❔</span>') + '</div>' +
+      '<div class="spinner card"><div class="spinhead">' + A.penny("think", 46) + '<div><b>' + (spinT === "narrative" ? "Stuck? Spin for a story idea!" : "Need a powerful sentence starter?") + '</b><br><small>' + (spinT === "narrative" ? "Character + place + problem" : "Use one to hook your reader") + '</small></div></div>' +
+      '<div class="reels" id="reels">' + (spinT === "narrative" ? '<span class="reel">❔</span><span class="reel">❔</span><span class="reel">❔</span>' : '<span class="reel wide">❔</span>') + '</div>' +
       '<button class="btn" id="spin">🎰 Spin!</button></div>' +
       '<details class="card toolkit"><summary>🧰 Writer\'s toolkit</summary><ul>' + TOOLKIT[t.type].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></details>' +
       '<div class="card"><div class="section-title" style="margin-top:0">1. Plan (5 minutes)</div><div class="plan">' +
       PLAN[t.type].map(function (p, i) { return '<label><b>' + p[0] + '</b><textarea rows="2" data-plan="' + i + '" placeholder="' + esc(p[1]) + '">' + esc(d.plan[i] || "") + '</textarea></label>'; }).join("") + '</div>' +
-      '<div class="section-title">2. Write (30 minutes)</div>' +
+      '<div class="section-title">2. Write (' + (TR.minutes - 10) + ' minutes)</div>' +
       '<textarea id="essay" class="essay" placeholder="Start writing here… Leave an empty line between paragraphs.">' + esc(d.text || "") + '</textarea>' +
       '<div class="wcount"><span id="wc">0 words</span><span class="sub" style="margin:0">Aim for 150–300 words</span></div>' +
       '<div class="section-title">3. Check (5 minutes)</div><p class="sub">Read it again. Capital letters? Full stops? Paragraphs? Then ask Penny!</p>' +
@@ -119,7 +154,7 @@
     A.on("[data-back]", "click", writing);
     A.on("#rd", "click", function () { A.say(t.title + ". " + t.prompt); });
     A.on("#spin", "click", function () {
-      var reels = app.querySelectorAll(".reel"), lists = A.SPIN[t.type], n = 0;
+      var reels = app.querySelectorAll(".reel"), lists = A.SPIN[spinT], n = 0;
       reels.forEach(function (r) { r.classList.add("spinning"); });
       var iv = setInterval(function () {
         n++;
@@ -127,7 +162,7 @@
         if (n > 12) {
           clearInterval(iv); reels.forEach(function (r) { r.classList.remove("spinning"); r.classList.add("landed"); });
           A.fanfare();
-          if (t.type === "narrative") A.say("Your story is about " + reels[0].textContent + ", " + reels[1].textContent + ", who " + reels[2].textContent + ".");
+          if (spinT === "narrative") A.say("Your story is about " + reels[0].textContent + ", " + reels[1].textContent + ", who " + reels[2].textContent + ".");
           else A.say(reels[0].textContent);
         } else A.pop();
       }, 90);
@@ -141,7 +176,7 @@
     persist();
     app.querySelectorAll("textarea").forEach(function (x) { x.addEventListener("input", persist); });
     // optional NAPLAN-style 40 minute timer
-    var left = 40 * 60, running = false, iv = null;
+    var left = TR.minutes * 60, running = false, iv = null;
     A.on("#tmr", "click", function () {
       running = !running;
       if (running && !iv) iv = setInterval(function () {
@@ -224,16 +259,19 @@
     if (words(text) >= 150) stars.push("You wrote " + words(text) + " words — what a lot of ideas! 🌟");
     if (paras >= 3) stars.push("Great paragraphs — your writing is easy to follow. 👏");
     if (/[!?]/.test(text)) stars.push("You used ! or ? to make your writing lively. 🎉");
-    if (/["“”]/.test(text) && type === "narrative") stars.push("You used dialogue — your characters are talking! 💬");
+    if (/["“”]/.test(text) && type !== "persuasive") stars.push("You used dialogue — your characters are talking! 💬");
     if (!stars.length) stars.push("You finished a whole piece of writing. That's what real writers do! ✍️");
     return { mode: "basic", highlights: hl, stars: stars.slice(0, 2), wish: tips[0] || "Read it out loud and check every sentence ends with a full stop.", tips: tips.slice(1) };
   }
 
   // ---------- Super Coach (Claude API, optional) ----------
   function superCoach(text, t, cb) {
-    var c = coach(), crit = CRIT[t.type];
-    var sys = "You are Penny the Pencil, a warm, funny writing coach for Amber, an 8-year-old Australian Year 3 student preparing for NAPLAN writing. " +
-      "Mark her " + t.type + " writing using the ACARA NAPLAN " + t.type + " writing marking guide criteria, with Year 3 expectations in mind. Use Australian English spelling. " +
+    var c = coach(), crit = critFor(t);
+    var sys = (TR.id === "oc"
+      ? "You are Penny the Pencil, a warm, funny writing coach for Amber, an 8-year-old Australian student preparing early for the NSW Opportunity Class and Selective High School placement tests. " +
+        "Mark her " + t.type + " writing as Selective-test-style practice (a 30-minute open-response task), judging it against strong Year 4 writing. These are practice criteria, not official test criteria. Use Australian English spelling. "
+      : "You are Penny the Pencil, a warm, funny writing coach for Amber, an 8-year-old Australian Year 3 student preparing for NAPLAN writing. " +
+        "Mark her " + t.type + " writing using the ACARA NAPLAN " + t.type + " writing marking guide criteria, with Year 3 expectations in mind. Use Australian English spelling. ") +
       "Speak to Amber directly in simple, encouraging, playful language with a few emojis. Be honest about the score but always kind.\n" +
       "Criteria and maximum scores: " + crit.map(function (x) { return x[0] + " (0-" + x[1] + ")"; }).join(", ") + ".\n" +
       "Return ONLY a JSON object, no other text, in exactly this shape:\n" +
@@ -268,8 +306,8 @@
   }
 
   function runCheck(wk, text) {
-    var t = TOPICS[wk], c = coach();
-    A.view('<div class="wrap"><div class="card center thinking"><div class="pennythink">' + A.penny("think", 110) + '<div class="dots"><i></i><i></i><i></i></div></div><h2>Penny is reading your writing…</h2><p class="sub">' + (c.key ? "Checking it the NAPLAN way. This takes about 20 seconds." : "Looking for spelling, capitals and wow words!") + '</p></div></div>');
+    var t = TR.topics[wk], c = coach();
+    A.view('<div class="wrap"><div class="card center thinking"><div class="pennythink">' + A.penny("think", 110) + '<div class="dots"><i></i><i></i><i></i></div></div><h2>Penny is reading your writing…</h2><p class="sub">' + (c.key ? (TR.id === "oc" ? "Checking it the Selective-test way." : "Checking it the NAPLAN way.") + " This takes about 20 seconds." : "Looking for spelling, capitals and wow words!") + '</p></div></div>');
     window.ASQ_writing = true;
     function done(fb) {
       var list = W().entries[wk] = W().entries[wk] || [];
@@ -298,7 +336,7 @@
     return out.replace(/\n/g, "<br>");
   }
   function feedback(wk, idx, coins) {
-    var t = TOPICS[wk], e = W().entries[wk][idx], fb = e.fb;
+    var t = TR.topics[wk], e = W().entries[wk][idx], fb = e.fb;
     var counts = {}; fb.highlights.forEach(function (h) { counts[h.type] = (counts[h.type] || 0) + 1; });
     var h = '<div class="wrap"><div class="top"><button class="iconbtn" data-back aria-label="Back">←</button><b class="gtitle">Penny\'s feedback</b><div class="spacer"></div><div class="pill">🪙 <b id="coins">' + S().coins + '</b></div></div>';
     var pct = fb.mode === "super" && fb.max ? fb.total / fb.max : Math.max(0, Math.min(0.85, 0.35 + Math.min(words(e.text), 250) / 600 - fb.highlights.length / Math.max(1, words(e.text)) * 1.5 + (e.text.split(/\n\s*\n/).filter(function (p) { return p.trim(); }).length >= 3 ? 0.1 : 0)));
@@ -308,7 +346,7 @@
       '<div class="levelbadge"><span class="lvic">' + lv[1] + '</span><div><small>Writer level</small><b>' + lv[2] + '</b></div>' + (coins ? '<span class="lvcoins">🪙 +' + coins + '</span>' : "") + '</div>';
     if (fb.note) h += '<p class="sub">' + esc(fb.note) + '</p>';
     if (fb.mode === "super" && fb.scores) {
-      h += '<div class="card"><div class="scorehead"><div class="pencil sm">✏️</div><div><small>NAPLAN-style score</small><b>' + fb.total + ' / ' + fb.max + '</b></div></div><div class="crit">' +
+      h += '<div class="card"><div class="scorehead"><div class="pencil sm">✏️</div><div><small>' + (TR.id === "oc" ? "Selective-style practice score" : "NAPLAN-style score") + '</small><b>' + fb.total + ' / ' + fb.max + '</b></div></div><div class="crit">' +
         fb.scores.map(function (s) { return '<div class="cr"><div class="crt"><span>' + esc(s.criterion) + '</span><b>' + s.score + '/' + s.max + '</b></div><div class="crb"><i style="width:' + (s.score / s.max * 100) + '%"></i></div><small>' + esc(s.comment || "") + '</small></div>'; }).join("") + '</div></div>';
     }
     h += '<div class="card"><div class="section-title" style="margin-top:0">⭐ ⭐ Two stars</div><ul class="starlist">' + (fb.stars || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ul>' +
@@ -321,8 +359,8 @@
     if ((fb.tips || []).length) h += '<div class="card"><div class="section-title" style="margin-top:0">🧰 Penny\'s tips</div><ul class="starlist">' + fb.tips.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ul></div>';
     if (fb.challenge) h += '<div class="card challenge"><b>🎯 Mini challenge</b><p>' + esc(fb.challenge) + '</p></div>';
     if (fb.parent_note) h += '<details class="card"><summary>For grown-ups</summary><p class="sub" style="margin-top:8px">' + esc(fb.parent_note) + '</p></details>';
-    if (fb.mode !== "super") h += '<p class="sub center">Penny did a quick check. A grown-up can switch on <b>Super Coach</b> for full NAPLAN scores.</p>';
-    h += '<div class="stack"><button class="btn block" id="fix">✏️ Fix it up and check again</button><button class="btn block alt" id="wk">📚 All writing weeks</button></div></div>';
+    if (fb.mode !== "super") h += '<p class="sub center">Penny did a quick check. A grown-up can switch on <b>Super Coach</b> for full scores.</p>';
+    h += '<div class="stack"><button class="btn block" id="fix">✏️ Fix it up and check again</button><button class="btn block alt" id="wk">📚 ' + (TR.weekly ? "All writing weeks" : "All writing prompts") + '</button></div></div>';
     A.view(h); window.ASQ_writing = true;
     if (coins) A.confetti();
     A.on("[data-back]", "click", function () { editor(wk); });
@@ -360,14 +398,15 @@
       '<label class="fld">API key<input id="ak" type="password" autocomplete="off" placeholder="sk-ant-…" value="' + esc(c.key || "") + '"></label>' +
       '<label class="fld">Model<input id="am" value="' + esc(c.model || "claude-sonnet-5-5") + '"></label>' +
       '<div class="mrow"><button class="btn alt" id="aclear">Remove key</button><button class="btn" id="asave">Save</button></div></div>' +
-      '<div class="panel"><h3>Week 1 started on</h3><p>' + W().start + ' · now on week ' + (weekNow() + 1) + ' of ' + TOPICS.length + '. Topics switch between narrative and persuasive each week.</p><button class="btn alt" id="unlockw">Unlock all writing weeks</button></div>' +
-      '<div class="panel"><h3>Amber\'s writing (' + all.length + ')</h3>' + (all.length ? '<table class="table">' + all.reverse().map(function (x) { return '<tr><td>Week ' + (x.wk + 1) + ' · ' + esc(TOPICS[x.wk].title) + '</td><td>' + x.e.date + (x.e.fb.mode === "super" ? " · " + x.e.fb.total + "/" + x.e.fb.max : "") + '</td></tr>'; }).join("") + '</table>' : "<p>Nothing yet.</p>") + '</div></div>';
+      (TR.weekly ? '<div class="panel"><h3>Week 1 started on</h3><p>' + W().start + ' · now on week ' + (weekNow() + 1) + ' of ' + TR.topics.length + '. Topics switch between narrative and persuasive each week.</p><button class="btn alt" id="unlockw">Unlock all writing weeks</button></div>' : "") +
+      '<div class="panel"><h3>Amber\'s writing (' + all.length + ')</h3>' + (all.length ? '<table class="table">' + all.reverse().map(function (x) { return '<tr><td>' + TR.unit + ' ' + (x.wk + 1) + ' · ' + esc(TR.topics[x.wk].title) + '</td><td>' + x.e.date + (x.e.fb.mode === "super" ? " · " + x.e.fb.total + "/" + x.e.fb.max : "") + '</td></tr>'; }).join("") + '</table>' : "<p>Nothing yet.</p>") + '</div></div>';
     A.view(h); window.ASQ_writing = true;
     A.on("[data-back]", "click", writing);
     A.on("#asave", "click", function () { setCoach({ key: document.getElementById("ak").value.trim(), model: document.getElementById("am").value.trim() || "claude-sonnet-5-5" }); A.toast("Saved ✓"); });
     A.on("#aclear", "click", function () { setCoach({}); settings(); A.toast("Key removed"); });
-    A.on("#unlockw", "click", function () { var d = new Date(); d.setDate(d.getDate() - 7 * (TOPICS.length - 1)); W().start = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); A.save(); settings(); });
+    A.on("#unlockw", "click", function () { var d = new Date(); d.setDate(d.getDate() - 7 * (TR.topics.length - 1)); W().start = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); A.save(); settings(); });
   }
 
-  A.writing = writing;
+  A.writing = function () { TR = NAPLAN_TRACK; writing(); };
+  A.ocWriting = function () { TR = OC_TRACK; writing(); };
 })();

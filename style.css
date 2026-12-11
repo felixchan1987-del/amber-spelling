@@ -478,3 +478,41 @@ mark.hl.on{outline:3px solid var(--ink)}
 .ritem.swimming::after{content:"🫧";position:absolute;right:-.1em;top:.1em;font-size:.35em;animation:flt 2s ease-in-out infinite}
 @keyframes swimbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6%) rotate(4deg)}}
 .ritem .pool-svg{width:3.2em}
+
+/* ---------- OC prep ---------- */
+.tile.oc{background:linear-gradient(135deg,#5ee7df,#4facfe);color:#062a52}
+.ocsec{background:#fff;border-radius:22px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;border-top:8px solid #7c4dff}
+.ocsec.maths{border-top-color:#ff9f43}.ocsec.write{border-top-color:#1fa971}
+.ocsh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ocic{font-size:40px}
+.ocsh b{font-size:20px;font-weight:900;display:block}
+.ocsh small{color:var(--soft);font-weight:700}
+.ocbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ocbtns .btn{flex-direction:column;gap:2px;font-size:17px;padding:12px 8px}
+.ocbtns .btn small{font-size:12px;font-weight:700;opacity:.85}
+.ocbtns .btn:only-child{grid-column:1/-1}
+.ocbest{margin-top:10px;font-weight:800;font-size:14px;color:#a76400}
+.occard{padding-top:16px}
+.ochead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.qnum{font-weight:900;color:var(--soft);font-size:14px}
+.ocq{font-size:19px;font-weight:700;line-height:1.55;margin:8px 0 16px;background:#fbf8f3;border-radius:14px;padding:14px}
+.ocopts{display:grid;gap:10px}
+.ocopt{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;background:#fff;border:3px solid var(--line);font-weight:700;font-size:17px;line-height:1.35}
+.ocopt .ol{flex:none;width:30px;height:30px;border-radius:50%;background:#f3ebdf;display:grid;place-items:center;font-weight:900}
+.ocopt.picked{border-color:var(--brand);background:#f6f1ff}.ocopt.picked .ol{background:var(--brand);color:#fff}
+.ocopt.right{border-color:var(--good);background:var(--mint)}.ocopt.right .ol{background:var(--good);color:#fff}
+.ocopt.wrong{border-color:var(--bad);background:var(--rose)}.ocopt.wrong .ol{background:var(--bad);color:#fff}
+.ocexp{font-weight:700;font-size:16px;margin-top:8px;color:var(--ink)}
+.ocnav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.ocnav .btn[disabled]{opacity:.4}
+.review{display:grid;gap:8px}
+.rv{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;border-left:6px solid var(--good)}
+.rv.no{border-left-color:var(--bad)}
+.rv summary{display:flex;gap:10px;cursor:pointer;font-weight:800;list-style:none}
+.rvn{flex:none;font-weight:900}
+.rvq{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvb p{margin:8px 0;font-weight:600;line-height:1.5}
+.ocbanner{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(135deg,#ffe29f,#ffa99f)}
+.ocbanner.persuasive{background:linear-gradient(135deg,#d7b8ff,#8ec5fc)}.ocbanner.diary{background:linear-gradient(135deg,#b6f0c8,#8fd3ff)}.ocbanner.letter{background:linear-gradient(135deg,#ffd6e8,#ffe9a8)}
+.ocbanner span{font-size:40px;animation:flt 3s ease-in-out infinite}
+.ocbanner.big{aspect-ratio:16/9}.ocbanner.big span{font-size:90px}

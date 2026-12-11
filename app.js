@@ -12,7 +12,7 @@
   function eggPrice() { return 40 + 5 * store.eggs.length; }
 
   // ---------- storage ----------
-  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, dolls: null, dollIdx: 0, writing: null, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
+  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, dolls: null, dollIdx: 0, writing: null, ocwriting: null, oc: null, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -142,6 +142,7 @@
       '<button class="tile shop" data-shop><span class="ti">🛍️</span><b>Shop</b><small>Spend your coins</small></button>' +
       '<button class="tile room" data-room><span class="ti">🏠</span><b>My Room</b><small>Decorate it!</small></button>' +
       '<button class="tile dolly" data-doll><span class="ti">👗</span><b>My Doll</b><small>Dress her up</small></button>' +
+      '<button class="tile oc wide" data-oc><span class="ti">🎓</span><b>OC Prep</b><small>Thinking · Maths · Writing</small></button>' +
       '<button class="tile write wide" data-write><span class="ti">✍️</span><b>Writing Week</b><small>NAPLAN writing coach</small></button>' +
       '<button class="tile book wide" data-book><span class="ti">📒</span><b>Sticker book</b><small>' + stickers + '/60 collected</small></button>' +
       '</div>' +
@@ -164,6 +165,7 @@
     on("[data-book]", "click", book);
     on("[data-shop]", "click", function () { window.ASQ.shop(); });
     on("[data-write]", "click", function () { window.ASQ.writing(); });
+    on("[data-oc]", "click", function () { window.ASQ.oc(); });
     on("[data-room]", "click", function () { window.ASQ.room(); });
     on("[data-doll]", "click", function () { window.ASQ.doll(); });
   }
