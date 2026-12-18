@@ -516,3 +516,42 @@ mark.hl.on{outline:3px solid var(--ink)}
 .ocbanner.persuasive{background:linear-gradient(135deg,#d7b8ff,#8ec5fc)}.ocbanner.diary{background:linear-gradient(135deg,#b6f0c8,#8fd3ff)}.ocbanner.letter{background:linear-gradient(135deg,#ffd6e8,#ffe9a8)}
 .ocbanner span{font-size:40px;animation:flt 3s ease-in-out infinite}
 .ocbanner.big{aspect-ratio:16/9}.ocbanner.big span{font-size:90px}
+
+/* ---------- animal groups ---------- */
+.game.g-groups{background:linear-gradient(135deg,#f6d365,#fda085)}
+.grp{display:inline-flex;align-items:flex-end;line-height:1}
+.grp i{font-style:normal;display:inline-block}
+.grp i:nth-child(1){font-size:1em;transform:translateY(-.05em)}
+.grp i:nth-child(2){font-size:1.25em;margin:0 -.25em;position:relative;z-index:1}
+.grp i:nth-child(3){font-size:.9em;transform:translateY(-.15em)}
+.grp.big{font-size:56px}.grp.huge{font-size:84px}
+.grp.big i,.grp.huge i{animation:bnc 1.4s ease-in-out infinite}
+.grp i:nth-child(2){animation-delay:.2s}.grp i:nth-child(3){animation-delay:.4s}
+.cnshow{display:grid;place-items:center;min-height:90px;margin:4px 0 8px;font-size:44px;background:radial-gradient(circle,#fff7e0,#ffe9c9);border-radius:18px;padding:10px}
+.cnphrase{text-align:center;font-family:Andika,sans-serif;font-size:26px;font-weight:700;margin:8px 0 12px}
+.cnphrase.big{font-size:32px;margin:20px 0}
+.cnphrase .blank{min-width:120px}
+.cnopts .opt{font-size:22px}
+.oe{font-size:28px;margin-right:6px;vertical-align:middle}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol{display:grid;gap:8px}
+.mt{padding:12px 8px;border-radius:14px;background:#fff;border:3px solid var(--line);font-weight:800;font-size:16px;font-family:Andika,sans-serif;min-height:56px}
+.mt.sel{border-color:var(--brand);background:#f6f1ff}
+.mt.right{border-color:var(--good);background:var(--mint);opacity:.8}
+.mt.wrong{border-color:var(--bad);background:var(--rose);animation:shake .35s}
+.cnreward .mbox{position:relative;overflow:hidden}
+.cnreward .grp{margin:10px 0 4px;position:relative;z-index:1}
+.rays{position:absolute;left:50%;top:70px;width:300px;height:300px;margin:-150px 0 0 -150px;background:repeating-conic-gradient(#fff4c2 0 10deg,#fff 10deg 20deg);border-radius:50%;animation:spinS 10s linear infinite;opacity:.8}
+.cnreward h3,.cnreward p,.cnreward .mrow{position:relative;z-index:1}
+.park{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:10px}
+.pk{background:#f3ebdf;border:2px dashed #e0d3bf;border-radius:16px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;justify-content:center}
+.pk .grp{font-size:30px}
+.pk .q{font-size:26px;color:#cbbba3;font-weight:900}
+.pk small{font-size:12px;font-weight:800;color:var(--soft);line-height:1.2}
+.pk.got{background:#fff;border:2px solid var(--line);box-shadow:var(--shadow)}
+.pk.got small{color:var(--ink)}
+.wonrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+.won{background:#fff7e0;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:30px}
+.won small{font-size:12px;font-weight:800}
+.ib .grp{font-size:15px}
+.ritem .grp{font-size:1em}

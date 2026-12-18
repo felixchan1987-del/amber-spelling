@@ -225,9 +225,11 @@
     var list = dolls().map(function (d, k) { return { id: "doll:" + k, e: '<span class="mini">' + dollSVG(d, 30) + '</span>' }; }).concat(DECOR.filter(function (x) { return S().owned[x.id]; }).map(function (x) { return { id: x.id, e: x.e }; }));
     Object.keys(S().done).forEach(function (d) { list.push({ id: "sd" + d, e: A.DAY_STICKERS[d - 1] }); });
     S().eggs.forEach(function (e) { list.push({ id: "se" + A.EGG_STICKERS.indexOf(e), e: e }); });
+    if (A.CN && S().cn) A.CN.forEach(function (c) { if (S().cn.got[c.id]) list.push({ id: c.id, e: A.cnGroup(c) }); });
     return list;
   }
   function emojiFor(id) {
+    if (/^cn\d/.test(id) && A.CN) return A.cnGroup(A.CN[+id.slice(2)]);
     if (ALL[id]) return ALL[id].e;
     if (/^sd/.test(id)) return A.DAY_STICKERS[+id.slice(2) - 1];
     if (/^se/.test(id)) return A.EGG_STICKERS[+id.slice(2)];

@@ -12,7 +12,7 @@
   function eggPrice() { return 40 + 5 * store.eggs.length; }
 
   // ---------- storage ----------
-  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, dolls: null, dollIdx: 0, writing: null, ocwriting: null, oc: null, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
+  function fresh() { return { done: {}, mistakes: {}, unlockAll: false, coins: 0, eggs: [], best: {}, dates: [], limit: 20, today: null, owned: {}, room: { wall: "w-cream", floor: "f-wood", items: [] }, dolls: null, dollIdx: 0, writing: null, ocwriting: null, oc: null, cn: null, doll: { hair: "hc-brown", style: "hs-long", dress: "dr-blue", shoes: "sh-brown", head: null, face: null, hand: null, pet: null } }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -138,7 +138,7 @@
       '<div class="bar"><i style="width:' + (doneCount / 40 * 100) + '%"></i></div>';
     if (nd) h += '<button class="btn block big" data-go="' + nd + '">▶ Start Day ' + nd + '</button>';
     h += '<div class="tiles">' +
-      '<button class="tile arcade" data-arcade><span class="ti">🎮</span><b>Arcade</b><small>5 word games</small></button>' +
+      '<button class="tile arcade" data-arcade><span class="ti">🎮</span><b>Arcade</b><small>6 word games</small></button>' +
       '<button class="tile shop" data-shop><span class="ti">🛍️</span><b>Shop</b><small>Spend your coins</small></button>' +
       '<button class="tile room" data-room><span class="ti">🏠</span><b>My Room</b><small>Decorate it!</small></button>' +
       '<button class="tile dolly" data-doll><span class="ti">👗</span><b>My Doll</b><small>Dress her up</small></button>' +
@@ -380,7 +380,8 @@
     { id: "builder", icon: "🧩", name: "Letter Builder", desc: "Tap the letter tiles in the right order to build the word.", run: builderGame },
     { id: "speed", icon: "⚡", name: "Speed Check", desc: "Right or wrong? Answer as many as you can in 60 seconds.", run: speedGame },
     { id: "rocket", icon: "🚀", name: "Rocket Rescue", desc: "Guess the letters to fuel the rocket and blast off!", run: rocketGame },
-    { id: "wsearch", icon: "🔎", name: "Word Search", desc: "Find your spelling words hidden in the letter grid!", run: wordSearchGame }
+    { id: "wsearch", icon: "🔎", name: "Word Search", desc: "Find your spelling words hidden in the letter grid!", run: wordSearchGame },
+    { id: "groups", icon: "🦁", name: "Animal Groups", desc: "A pride of lions, a mob of kangaroos… learn group names and win the animals!", run: function () { window.ASQ.collective(); } }
   ];
   function arcade() {
     var h = '<div class="wrap">' + topbar(true) + '<h2 class="pagetitle">🎮 Arcade</h2><p class="sub">Play with the words you have learned. Every right answer earns coins!</p><div class="games">';

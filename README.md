@@ -34,3 +34,6 @@ Writing time does not count towards the daily game-time limit.
 - Maths Reasoning: 20 question generators at about Year 4 level (unlimited fresh questions, no calculator). Quick 10 or full test (35 questions, 40 minutes).
 - Writing: 12 Selective-style prompts (story, persuasive, diary, letter), 30-minute timer, Penny feedback (Super Coach uses practice criteria, not official ones).
 - Results are saved with a review of every question; missed bank questions come back first.
+
+## Animal Groups (collective nouns)
+45 groups (a pride of lions, a mob of kangaroos, a flamboyance of flamingos, a bunch of bananas, a fleet of ships…). Rounds of 10: name the group, pick the animals/things, fill the gap in a sentence, and two matching rounds. Every group answered correctly for the first time is won for "My Animal Park" and can be placed in My Room.
