@@ -80,7 +80,7 @@
     { id: "fr-mermaid", name: "Mermaid", price: 180, kind: "mermaid", base: { hair: "hc-purple", style: "hs-long", dress: "dr-mint", head: "head2" } },
     { id: "fr-fairy", name: "Fairy", price: 180, kind: "fairy", base: { hair: "hc-blonde", style: "hs-bun", dress: "dr-pink", shoes: "sh-gold", hand: "hand6" } }
   ];
-  var MAX_DOLLS = 6;
+  var MAX_DOLLS = 20;
   var ALL = {};
   [WALLS, FLOORS, DECOR, HAIR, STYLES, DRESSES, SHOES, HEAD, FACE, HAND, PET, FRIENDS].forEach(function (l) { l.forEach(function (x) { ALL[x.id] = x; }); });
   function owns(id) { return ALL[id] && !ALL[id].kind && (ALL[id].price === 0 || !!S().owned[id]); }
