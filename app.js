@@ -576,10 +576,10 @@
       hit.cells.forEach(function (i) { cellsEl[i].classList.add("found"); cellsEl[i].style.background = col; });
       var lb = app.querySelector('.wl[data-w="' + placed.indexOf(hit) + '"]'); lb.classList.add("done"); lb.style.background = col;
       document.getElementById("nf").textContent = nFound;
-      rightOnce(hit.w); addCoins(1); coinBurst(1, lb); save(); beep(true); say(hit.w);
+      rightOnce(hit.w); save(); beep(true); say(hit.w);
       fb.className = "feedback show good"; fb.innerHTML = "🎉 " + pick(CHEERS) + ' <span class="word">' + esc(hit.w) + '</span>';
       if (nFound === placed.length) {
-        var secs = Math.floor((Date.now() - start) / 1000), coins = Math.max(2, placed.length - hints);
+        var secs = Math.floor((Date.now() - start) / 1000), coins = hints === 0 ? 4 : hints === 1 ? 3 : 2;
         later(function () { gameOver("wsearch", "Puzzle solved!", placed.length - hints, "Found all " + placed.length + " words in " + Math.floor(secs / 60) + ":" + ("0" + secs % 60).slice(-2) + (hints ? " · " + hints + " hint" + (hints > 1 ? "s" : "") : " · no hints!"), coins, wordSearchGame); }, 1200);
       }
     }
